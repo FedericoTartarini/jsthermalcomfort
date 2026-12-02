@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { v_relative } from "../../src/index.ts";
-import { v_relative_inverse } from "../../src/environment/v_relative_inverse.ts";
+import { v_relative_inverse } from "../../src/environment/index.ts";
 
 // The oracle is the library's own `v_relative`: the inverse is right when
 // `v_relative` turns its answer back into the relative air speed it was given.

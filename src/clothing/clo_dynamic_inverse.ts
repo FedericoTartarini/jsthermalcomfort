@@ -1,8 +1,6 @@
-// The inverses of the two clothing corrections, `clo_dynamic_ashrae` and
-// `clo_dynamic_iso_vr`: the clothing insulation a dynamic clothing
-// insulation came from. ISO 7730's correction has no closed inverse, so both
-// search their correction, and neither standard's formula is written here.
-// pythermalcomfort has no counterpart.
+// The inverses of `clo_dynamic_ashrae` and `clo_dynamic_iso_vr`, which
+// pythermalcomfort lacks: ISO 7730's correction has no closed inverse, so both
+// search their correction and write neither standard's formula.
 import { notOfType } from "../_internal/errors.ts";
 import { clo_dynamic_ashrae } from "./clo_dynamic_ashrae.ts";
 import { clo_dynamic_iso_vr } from "./clo_dynamic_iso.ts";

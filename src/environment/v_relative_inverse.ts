@@ -1,5 +1,5 @@
-// The inverse of `v_relative`: the air speed a relative air speed came from.
-// pythermalcomfort has no counterpart.
+// The inverse of `v_relative`, the air speed a relative air speed came from,
+// which pythermalcomfort lacks (deviation _shared-195).
 import { notOfType } from "../_internal/errors.ts";
 import { ACTIVITY_AIR_SPEED_PER_MET, v_relative } from "./v_relative.ts";
 

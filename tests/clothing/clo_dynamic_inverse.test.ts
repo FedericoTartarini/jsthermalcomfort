@@ -3,7 +3,7 @@ import { clo_dynamic_ashrae, clo_dynamic_iso_vr } from "../../src/index.ts";
 import {
   clo_dynamic_ashrae_inverse,
   clo_dynamic_iso_vr_inverse,
-} from "../../src/clothing/clo_dynamic_inverse.ts";
+} from "../../src/clothing/index.ts";
 
 // The oracle is each inverse's forward function: the inverse is right when the
 // forward function turns its answer back into the dynamic clothing insulation

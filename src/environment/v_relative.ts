@@ -1,7 +1,7 @@
 import { notOfType } from "../_internal/errors.ts";
 import { round } from "../_internal/round.ts";
 
-/** The relative air speed the body movement adds per met above 1 met, [m/s]. */
+/** The relative air speed the body movement adds per met above 1 met, [m/s] (`environment/v_relative.py:31`). */
 export const ACTIVITY_AIR_SPEED_PER_MET = 0.3;
 
 /**

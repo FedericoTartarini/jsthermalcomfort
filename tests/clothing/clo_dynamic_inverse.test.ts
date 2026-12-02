@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { clo_dynamic_ashrae, clo_dynamic_iso_vr } from "../../src/index.ts";
 import {
+  clo_dynamic_ashrae,
   clo_dynamic_ashrae_inverse,
+  clo_dynamic_iso_vr,
   clo_dynamic_iso_vr_inverse,
 } from "../../src/clothing/index.ts";
 

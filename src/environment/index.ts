@@ -13,6 +13,7 @@ import { running_mean_outdoor_temperature } from "./running_mean_outdoor_tempera
 import { scale_wind_speed_log } from "./scale_wind_speed_log.ts";
 import { transpose_sharp_altitude } from "./transpose_sharp_altitude.ts";
 import { v_relative } from "./v_relative.ts";
+import { v_relative_inverse } from "./v_relative_inverse.ts";
 
 export type { ScaleWindSpeedLog } from "./scale_wind_speed_log.ts";
 
@@ -23,6 +24,7 @@ export {
   transpose_sharp_altitude,
   f_svv,
   v_relative,
+  v_relative_inverse,
   scale_wind_speed_log,
 };
 
@@ -39,5 +41,6 @@ export default {
   transpose_sharp_altitude,
   f_svv,
   v_relative,
+  v_relative_inverse,
   scale_wind_speed_log,
 };

@@ -211,9 +211,18 @@ describe("NPM Package", () => {
     "running_mean_outdoor_temperature",
     "scale_wind_speed_log",
     "v_relative",
+    "v_relative_inverse",
   ] as const)("should have environment.%s, and at the root", (name) => {
     expect(jsthermalcomfort.environment).toHaveProperty(name);
     expect(namedExports[name]).toBe(jsthermalcomfort.environment[name]);
+  });
+
+  // v_relative and v_relative_inverse read it from v_relative's module only.
+  it("should not have environment.ACTIVITY_AIR_SPEED_PER_MET", () => {
+    expect(jsthermalcomfort.environment).not.toHaveProperty(
+      "ACTIVITY_AIR_SPEED_PER_MET",
+    );
+    expect(namedExports).not.toHaveProperty("ACTIVITY_AIR_SPEED_PER_MET");
   });
 
   it.each(["f_svv", "running_mean_outdoor_temperature", "v_relative"])(
@@ -227,8 +236,10 @@ describe("NPM Package", () => {
     "clo_area_factor",
     "clo_correction_factor_environment",
     "clo_dynamic_ashrae",
+    "clo_dynamic_ashrae_inverse",
     "clo_dynamic_iso",
     "clo_dynamic_iso_vr",
+    "clo_dynamic_iso_vr_inverse",
     "clo_insulation_air_layer",
     "clo_intrinsic_insulation_ensemble",
     "clo_total_insulation",

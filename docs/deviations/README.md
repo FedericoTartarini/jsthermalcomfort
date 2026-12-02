@@ -110,6 +110,7 @@ ADR 0019 names error classes, check order and messages as classes of their own (
 | Table C-2 rows | `solar_gain`'s ASHRAE 55 Table C-2 rows.                                                                                    | 0024 |
 | `Units`        | The `Units` constant.                                                                                                       | 0019 |
 | cooling onset  | `ADAPTIVE_COOLING_EFFECT_ONSET`: the operative temperature at and above which the adaptive models apply the cooling effect. | 0024 |
+| added function | An exported function upstream lacks, such as `rh_from_dew_point`.                                                           | 0024 |
 
 **Representation mappings (R).** A returned value may take a TypeScript representation in place of upstream's only through a mapping that is one-to-one on upstream's domain, so that it cannot merge two upstream values (ADR 0028). The parity harness applies each mapping in one place, selected by the output's `INFO.outputs` entry, and fails on any upstream value outside its domain; it also fails where upstream returns NaN, or the library `null`, for an output not declared `nullable`. A mapping is registered once, here, with tests of its own (`tests/parity/mappings.test.ts`), and gets no row per model:
 

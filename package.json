@@ -1,6 +1,6 @@
 {
   "name": "jsthermalcomfort",
-  "version": "2.0.0-next.4",
+  "version": "2.0.0-next.5",
   "description": "A JavaScript package to calculate thermophysiological, thermal comfort, thermal stress indices",
   "type": "module",
   "files": [

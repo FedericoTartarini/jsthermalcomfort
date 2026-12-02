@@ -100,15 +100,16 @@ ADR 0019 names error classes, check order and messages as classes of their own (
 
 **Additions.** Something upstream lacks that changes no upstream value. Every instance gets a row. The additions an ADR approves:
 
-| Addition       | What it adds                                                                                                         | ADR  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------- | ---- |
-| model info     | `*_INFO` for every model.                                                                                            | 0024 |
-| warnings       | `warnings` as data, with range and notice rows.                                                                      | 0024 |
-| gate-off rows  | Range rows whatever `limit_inputs` is.                                                                               | 0024 |
-| added output   | An output upstream lacks, as an entry in `INFO.outputs` and so a field of the result, such as ISO 7730's `category`. | 0023 |
-| added bins     | Bins for an approved added labelled output.                                                                          | 0024 |
-| Table C-2 rows | `solar_gain`'s ASHRAE 55 Table C-2 rows.                                                                             | 0024 |
-| `Units`        | The `Units` constant.                                                                                                | 0019 |
+| Addition       | What it adds                                                                                                                | ADR  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- | ---- |
+| model info     | `*_INFO` for every model.                                                                                                   | 0024 |
+| warnings       | `warnings` as data, with range and notice rows.                                                                             | 0024 |
+| gate-off rows  | Range rows whatever `limit_inputs` is.                                                                                      | 0024 |
+| added output   | An output upstream lacks, as an entry in `INFO.outputs` and so a field of the result, such as ISO 7730's `category`.        | 0023 |
+| added bins     | Bins for an approved added labelled output.                                                                                 | 0024 |
+| Table C-2 rows | `solar_gain`'s ASHRAE 55 Table C-2 rows.                                                                                    | 0024 |
+| `Units`        | The `Units` constant.                                                                                                       | 0019 |
+| cooling onset  | `ADAPTIVE_COOLING_EFFECT_ONSET`: the operative temperature at and above which the adaptive models apply the cooling effect. | 0024 |
 
 **Representation mappings (R).** A returned value may take a TypeScript representation in place of upstream's only through a mapping that is one-to-one on upstream's domain, so that it cannot merge two upstream values (ADR 0028). The parity harness applies each mapping in one place, selected by the output's `INFO.outputs` entry, and fails on any upstream value outside its domain; it also fails where upstream returns NaN, or the library `null`, for an output not declared `nullable`. A mapping is registered once, here, with tests of its own (`tests/parity/mappings.test.ts`), and gets no row per model:
 

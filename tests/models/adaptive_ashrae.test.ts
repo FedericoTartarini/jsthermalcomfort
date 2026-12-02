@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   adaptive_ashrae,
   ADAPTIVE_ASHRAE_INFO,
+  ADAPTIVE_COOLING_EFFECT_ONSET,
   CLO_TOUT_INFO,
 } from "../../src/models/index.ts";
 import { Units } from "../../src/utilities/index.ts";
@@ -597,6 +598,21 @@ describe("adaptive_ashrae (JS-only)", () => {
             expect(warnings.every((row) => row.kind === "range")).toBe(true);
           }
     });
+  });
+
+  // Decision 360: the onset the library exports is the one the model applies.
+  test("an upper limit includes the cooling effect from the onset's min, not below it", () => {
+    const { min } = ADAPTIVE_COOLING_EFFECT_ONSET.to.applicability;
+    const upper = (t: number, v: number) =>
+      adaptive_ashrae({
+        tdb: t,
+        tr: t,
+        t_running_mean: 20,
+        v,
+        round_output: false,
+      }).tmp_cmf_80_up ?? NaN;
+    expect(upper(min, 0.6)).toBeGreaterThan(upper(min, 0.1));
+    expect(upper(min - 0.01, 0.6)).toBe(upper(min - 0.01, 0.1));
   });
 
   test("is exported from the package root as from its subpath", () => {

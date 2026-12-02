@@ -101,6 +101,7 @@ import type {
 } from "jsthermalcomfort";
 import {
   ADAPTIVE_ASHRAE_INFO,
+  ADAPTIVE_COOLING_EFFECT_ONSET,
   ADAPTIVE_EN_INFO,
   ANKLE_DRAFT_INFO,
   AT_INFO,
@@ -578,6 +579,15 @@ pmv_ppd_ashrae({
 });
 // @ts-expect-error the interval is frozen, so its type is readonly.
 PMV_PPD_ASHRAE_INFO.outputs.compliance.interval.max = 1;
+
+// The operative temperature from which the adaptive models apply the cooling
+// effect, exported on its own and not held in their INFO.
+const cooling_effect_onset: number =
+  ADAPTIVE_COOLING_EFFECT_ONSET.to.applicability.min;
+// @ts-expect-error the onset is frozen, so its type is readonly.
+ADAPTIVE_COOLING_EFFECT_ONSET.to.applicability.min = 26;
+// @ts-expect-error a model info has no cooling effect key.
+const no_onset: unknown = ADAPTIVE_ASHRAE_INFO.cooling_effect;
 
 // pmv_ppd_iso returns ISO 7730's category, read against bins published once,
 // keyed by edition, whose edges a front end finds by label.

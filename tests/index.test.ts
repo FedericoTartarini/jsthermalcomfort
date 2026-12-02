@@ -39,6 +39,13 @@ describe("NPM Package", () => {
     expect(jsthermalcomfort.models).toHaveProperty("phs");
   });
 
+  // Decision 360.
+  it("should have models.ADAPTIVE_COOLING_EFFECT_ONSET", () => {
+    expect(jsthermalcomfort.models).toHaveProperty(
+      "ADAPTIVE_COOLING_EFFECT_ONSET",
+    );
+  });
+
   it("should have models.humidex", () => {
     expect(jsthermalcomfort.models).toHaveProperty("humidex");
   });

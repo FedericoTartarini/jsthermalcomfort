@@ -9,6 +9,7 @@ import { v2_infos } from "./testUtils.ts";
 // src/index.ts, which a scan of the package cannot.
 const expected_metadata_exports = [
   "ADAPTIVE_ASHRAE_INFO",
+  "ADAPTIVE_COOLING_EFFECT_ONSET",
   "classifyFromBins",
   "CLO_TOUT_INFO",
   "HEAT_INDEX_ROTHFUSZ_INFO",
@@ -77,10 +78,18 @@ describe("standards — the standards each model takes", () => {
   });
 });
 
+// Decision 360: the operative temperature from which the adaptive models apply
+// the cooling effect, a bound that includes its min, exported on its own.
+test("ADAPTIVE_COOLING_EFFECT_ONSET holds the operative temperature's unit and inclusive min", () => {
+  expect(pkg.ADAPTIVE_COOLING_EFFECT_ONSET).toEqual({
+    to: { unit: "°C", applicability: { min: 25.0 } },
+  });
+});
+
 describe("Deep freezing — objects are immutable", () => {
   test.each(
     expected_metadata_exports.filter((name) =>
-      /_INFO$|_BINS_|_LIMITS_/.test(name),
+      /_INFO$|_BINS_|_LIMITS_|_ONSET$/.test(name),
     ),
   )("%s is frozen deeply", (name) => {
     expect(isDeepFrozen((pkg as Record<string, unknown>)[name])).toBe(true);

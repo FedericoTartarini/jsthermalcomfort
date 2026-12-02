@@ -380,7 +380,7 @@ describe("the repository", () => {
     const { classes, additions } = read_approved(
       readFileSync(`${root}docs/deviations/README.md`, "utf8"),
     );
-    expect([classes.size, additions.size]).toEqual([11, 7]);
+    expect([classes.size, additions.size]).toEqual([11, 9]);
     expect(classes.get("loop cap")).toBe("0015");
     expect(additions.get("gate-off rows")).toBe("0024");
   });

@@ -50,6 +50,7 @@ import {
   WIND_CHILL_TEMPERATURE_INFO,
 } from "./wind_chill_temperature.ts";
 import { adaptive_en, ADAPTIVE_EN_INFO } from "./adaptive_en.ts";
+import { ADAPTIVE_COOLING_EFFECT_ONSET } from "../_internal/adaptive_cooling_effect.ts";
 import { at, AT_INFO } from "./at.ts";
 import { pmv_ppd_ashrae, PMV_PPD_ASHRAE_INFO } from "./pmv_ppd_ashrae.ts";
 import {
@@ -198,6 +199,7 @@ export {
   ADAPTIVE_ASHRAE_INFO,
   adaptive_en,
   ADAPTIVE_EN_INFO,
+  ADAPTIVE_COOLING_EFFECT_ONSET,
   at,
   AT_INFO,
   ankle_draft,
@@ -291,6 +293,7 @@ export default {
   ADAPTIVE_ASHRAE_INFO,
   adaptive_en,
   ADAPTIVE_EN_INFO,
+  ADAPTIVE_COOLING_EFFECT_ONSET,
   at,
   AT_INFO,
   ankle_draft,

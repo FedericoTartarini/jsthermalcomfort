@@ -1,6 +1,9 @@
 import { notOfType } from "../_internal/errors.ts";
 import { round } from "../_internal/round.ts";
 
+/** The relative air speed the body movement adds per met above 1 met, [m/s] (`environment/v_relative.py:31`). */
+export const ACTIVITY_AIR_SPEED_PER_MET = 0.3;
+
 /**
  * Estimates the relative air speed which combines the average air speed of the
  * space plus the relative air speed caused by the body movement. The same equation is
@@ -20,5 +23,5 @@ export function v_relative(v: number, met: number): number {
     if (typeof (value as unknown) !== "number")
       throw notOfType(key, "a number");
   }
-  return met > 1 ? round(v + 0.3 * (met - 1), 3) : v;
+  return met > 1 ? round(v + ACTIVITY_AIR_SPEED_PER_MET * (met - 1), 3) : v;
 }

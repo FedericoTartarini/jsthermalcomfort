@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   adaptive_en,
   ADAPTIVE_EN_INFO,
+  ADAPTIVE_COOLING_EFFECT_ONSET,
   CLO_TOUT_INFO,
 } from "../../src/models/index.ts";
 import { adaptive_en as adaptive_en_from_root } from "../../src/index.ts";
@@ -425,6 +426,16 @@ describe("adaptive_en (JS-only)", () => {
         }),
       ]);
     });
+  });
+
+  // Decision 360: the onset the library exports is the one the model applies.
+  test("an upper limit includes the cooling effect from the onset's min, not below it", () => {
+    const { min } = ADAPTIVE_COOLING_EFFECT_ONSET.to.applicability;
+    const upper = (t: number, v: number) =>
+      adaptive_en({ tdb: t, tr: t, t_running_mean: 20, v, round_output: false })
+        .tmp_cmf_cat_i_up ?? NaN;
+    expect(upper(min, 0.6)).toBeGreaterThan(upper(min, 0.1));
+    expect(upper(min - 0.01, 0.6)).toBe(upper(min - 0.01, 0.1));
   });
 
   test("is exported from the package root as from its subpath", () => {

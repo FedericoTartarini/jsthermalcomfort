@@ -1080,6 +1080,11 @@ describe("sports_heat_stress_risk (JS-only)", () => {
     expect(from_root).toBe(sports_heat_stress_risk);
   });
 
+  // Deviation sports_heat_stress_risk-1: the model's code names no Models member, compliance check or standard's reference key (models/sports_heat_stress_risk.py:42, :181-183).
+  test("INFO.standards is empty", () => {
+    expect(SPORTS_HEAT_STRESS_RISK_INFO.standards).toEqual([]);
+  });
+
   // Deviation sports_heat_stress_risk-1: the thresholds of _get_recommendation's chain (models/sports_heat_stress_risk.py:455-462), closed by 5.0.
   test("recommendation's classifier holds _get_recommendation's edges, labels and right", () => {
     expect(SPORTS_HEAT_STRESS_RISK_INFO.outputs.recommendation).toEqual({

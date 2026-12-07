@@ -19,7 +19,6 @@ import type {
 import { pythonRound } from "../_internal/round.ts";
 import { _mapping } from "../_internal/validation.ts";
 import { met_to_w_m2 } from "../utilities/constants.ts";
-import { Standard } from "../utilities/options.ts";
 
 // Fixed PHS inputs used by the threshold solvers. These mirror the values that
 // ``phs()`` would use when called with ``posture="standing"``, ``acclimatized=100``,
@@ -145,7 +144,7 @@ const RECOMMENDATION_CATEGORIES = deepFreeze({
 export const SPORTS_HEAT_STRESS_RISK_INFO = deepFreeze({
   name: "sports_heat_stress_risk",
   label: "Sports heat stress risk",
-  standards: [Standard.iso_7933_2023],
+  standards: [],
   inputs: {
     tdb: { kind: "numeric", unit: "°C" },
     tr: { kind: "numeric", unit: "°C" },

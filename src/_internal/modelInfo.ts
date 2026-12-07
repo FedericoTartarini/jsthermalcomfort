@@ -526,10 +526,11 @@ export interface ModelInfo {
   /**
    * The standards whose values (equations, limits, thresholds, tables) the
    * model takes, as upstream's code for the model names them: a `Models`
-   * member, a call to a standard's compliance check, or a standard's
-   * reference key. A standard that only a model it calls takes is not
-   * listed. A model with a `standard` input takes the one passed, from
-   * this same array, default first; `[]` where upstream names none.
+   * member, a call to a standard's compliance check, or, where the code has
+   * neither, a standard's reference key. A standard that only a model or
+   * kernel it calls takes is not listed. A model with a `standard` input
+   * takes the one passed, from this same array, default first; `[]` where
+   * upstream names none.
    */
   readonly standards: readonly StandardId[];
   readonly inputs: InputsInfo;

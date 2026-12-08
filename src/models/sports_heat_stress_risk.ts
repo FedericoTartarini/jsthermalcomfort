@@ -156,6 +156,7 @@ export const SPORTS_HEAT_STRESS_RISK_INFO = deepFreeze({
       message:
         "sport must be a _SportsValues instance from the Sports dataclass.",
     },
+    round_output: { kind: "bool", default: true },
   },
   outputs: {
     risk_level_interpolated: { kind: "numeric", unit: null },
@@ -212,6 +213,11 @@ export type SportsHeatStressRisk = OutputsOf<
  * and `duration` (activity duration). Use one of the predefined entries from
  * the {@link Sports} class, e.g., `Sports.RUNNING`, `Sports.SOCCER`,
  * `Sports.TENNIS`, etc.
+ * @param inputs.round_output - If true, the temperature where the extreme risk level starts and the three
+ * returned thresholds are rounded to one decimal place, and the risk level is
+ * rounded down to one decimal place. If false, none of them is rounded, so
+ * `recommendation` can differ from the rounded call where `tdb` lies between
+ * the unrounded and the rounded `t_extreme`. Defaults to true.
  *
  * @returns An object containing the heat stress risk assessment results.
  * See `SportsHeatStressRisk` for
@@ -229,7 +235,8 @@ export type SportsHeatStressRisk = OutputsOf<
  *
  * @throws `RangeError` If the risk level could not be determined due to NaN thresholds or if the internal
  * solver fails to produce thresholds that allow a risk determination.
- * @throws `TypeError` If sport is not a valid _SportsValues instance.
+ * @throws `TypeError` If sport is not a valid _SportsValues instance, or round_output is not a
+ * boolean.
  *
  * @example
  * ```ts
@@ -285,13 +292,23 @@ export type SportsHeatStressRisk = OutputsOf<
  *   vr: 3.0,
  *   sport: Sports.CYCLING,
  * });
+ *
+ * // Example 5: unrounded outputs, e.g. to draw the risk levels on a chart
+ * const result_unrounded = sports_heat_stress_risk({
+ *   tdb: 35,
+ *   tr: 35,
+ *   rh: 40,
+ *   vr: 2.0,
+ *   sport: Sports.RUNNING,
+ *   round_output: false,
+ * });
  * ```
  */
 export function sports_heat_stress_risk(
   inputs: SportsHeatStressInputs,
 ): SportsHeatStressRisk {
   // Validate inputs using the input dataclass
-  const { tdb, tr, rh, vr, sport } = parseInputs(
+  const { tdb, tr, rh, vr, sport, round_output } = parseInputs(
     SPORTS_HEAT_STRESS_RISK_INFO,
     inputs,
   );
@@ -309,7 +326,15 @@ export function sports_heat_stress_risk(
 
   const warnings: ModelWarning[] = [];
   const [risk_levels, t_mediums, t_highs, t_extremes, recommendations] =
-    _calc_risk_single_value(tdb, tr, rh, vr_effective, sport, warnings);
+    _calc_risk_single_value(
+      tdb,
+      tr,
+      rh,
+      vr_effective,
+      sport,
+      warnings,
+      round_output,
+    );
 
   return buildOutputs(
     SPORTS_HEAT_STRESS_RISK_INFO,
@@ -388,6 +413,7 @@ export function _phs_scalar(
  * @param rh - Relative humidity, [%].
  * @param vr - Relative air speed, [m/s].
  * @param sport - Sport-specific parameters (clo, met, vr, duration).
+ * @param round_output - If false, no value is rounded. Defaults to true.
  *
  * @returns Tuple containing (risk_level_interpolated, t_medium, t_high, t_extreme, recommendation).
  */
@@ -398,6 +424,7 @@ export function _calc_risk_single_value(
   vr: number,
   sport: _SportsValues,
   warnings: ModelWarning[],
+  round_output = true,
 ): readonly [number, number, number, number, string] {
   // set the max and min thresholds for the risk levels
   const sweat_loss_g = 850; // 850 g per 45 minutes
@@ -516,9 +543,12 @@ export function _calc_risk_single_value(
     t_medium = min_t_medium;
   }
 
-  const extreme_entry_t = Math.min(pythonRound(t_extreme, 1), max_t_high);
+  // Rounded, level 4 starts at the rounded t_extreme that is returned.
+  const extreme_entry_t = round_output
+    ? Math.min(pythonRound(t_extreme, 1), max_t_high)
+    : t_extreme;
   let risk_level_interpolated = NaN;
-  // calculate the risk level with one decimal place
+  // interpolate the risk level
   if (min_t_low <= tdb && tdb < t_medium) {
     risk_level_interpolated =
       1.0 + (tdb - min_t_medium) / (t_medium - min_t_medium);
@@ -537,6 +567,17 @@ export function _calc_risk_single_value(
     throw new RangeError(
       "Risk level could not be determined due to NaN thresholds.",
     );
+  }
+
+  if (!round_output) {
+    const risk_level = Math.min(risk_level_interpolated, 4.9);
+    return [
+      risk_level,
+      t_medium,
+      t_high,
+      t_extreme,
+      _get_recommendation(risk_level),
+    ];
   }
 
   // Truncate to one decimal place toward negative infinity.

@@ -961,6 +961,97 @@ describe("test_sports_heat_stress_risk", () => {
       ).toBe(true);
     },
   );
+
+  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569).
+  test("test_round_output_default_preserves_behaviour", () => {
+    const kwargs = { tdb: 35, tr: 35, rh: 40, vr: 2.0, sport: Sports.RUNNING };
+    for (const result of [
+      sports_heat_stress_risk(kwargs),
+      sports_heat_stress_risk({ ...kwargs, round_output: true }),
+    ]) {
+      expect(result.risk_level_interpolated).toBe(2.1);
+      expect(result.t_medium).toBe(34.5);
+      expect(result.t_high).toBe(39.0);
+      expect(result.t_extreme).toBe(41.6);
+    }
+  });
+
+  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569); its list call is one scalar call per element (ADR 0022).
+  test("test_round_output_false_with_array", () => {
+    const kwargs = {
+      tr: 35,
+      rh: 70,
+      vr: 2.0,
+      sport: Sports.RUNNING,
+      round_output: false,
+    };
+    const tdb = [20, 30, 45]; // below 23 °C, between the thresholds, above t_extreme
+    for (const t of tdb) {
+      const result = sports_heat_stress_risk({ tdb: t, ...kwargs });
+      const single = sports_heat_stress_risk({ tdb: t, ...kwargs });
+      for (const name of [
+        "risk_level_interpolated",
+        "t_medium",
+        "t_high",
+        "t_extreme",
+        "recommendation",
+      ] as const)
+        expect(result[name]).toBe(single[name]);
+    }
+  });
+
+  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569).
+  test("test_round_output_false_returns_unrounded", () => {
+    const kwargs = { tr: 35, rh: 70, vr: 2.0, sport: Sports.RUNNING };
+    const rounded = sports_heat_stress_risk({ tdb: 35, ...kwargs });
+    const unrounded = sports_heat_stress_risk({
+      tdb: 35,
+      ...kwargs,
+      round_output: false,
+    });
+    for (const name of ["t_medium", "t_high", "t_extreme"] as const) {
+      expect(unrounded[name]).not.toBe(rounded[name]);
+      expect(pythonRound(unrounded[name], 1)).toBe(rounded[name]);
+    }
+
+    // level 4 starts at the unrounded t_extreme (#568)
+    const t_extreme = unrounded.t_extreme;
+    const below = sports_heat_stress_risk({
+      tdb: t_extreme - 1e-6,
+      ...kwargs,
+      round_output: false,
+    });
+    const at = sports_heat_stress_risk({
+      tdb: t_extreme,
+      ...kwargs,
+      round_output: false,
+    });
+    expect(below.risk_level_interpolated).toBeLessThan(4.0);
+    expect(at.risk_level_interpolated).toBe(4.0);
+    expect(at.recommendation).toBe("Consider suspending play");
+
+    // the 4.9 cap is not a rounding
+    const hot = sports_heat_stress_risk({
+      tdb: 60,
+      ...kwargs,
+      round_output: false,
+    });
+    expect(hot.risk_level_interpolated).toBe(4.9);
+  });
+
+  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569).
+  test("test_round_output_invalid_type_raises", () => {
+    expect(() =>
+      sports_heat_stress_risk({
+        tdb: 35,
+        tr: 35,
+        rh: 40,
+        vr: 2.0,
+        sport: Sports.RUNNING,
+        round_output: "yes",
+      } as unknown as Inputs),
+    ).toThrow(TypeError);
+  });
 });
 
 const running = { tdb: 35, tr: 35, rh: 40, vr: 2.0, sport: Sports.RUNNING };

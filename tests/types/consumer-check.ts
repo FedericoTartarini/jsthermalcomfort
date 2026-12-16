@@ -944,7 +944,7 @@ adaptive_en({ ...en_inputs, standard: "16798-1-2019" });
 const humidex_inputs: HumidexInputs = { tdb: 25, rh: 50, model: "masterson" };
 const humidex_result: Humidex = humidex(humidex_inputs);
 const humidex_value: number | null = humidex_result.humidex;
-const humidex_discomfort: string = humidex_result.discomfort;
+const humidex_discomfort: string | null = humidex_result.discomfort;
 // @ts-expect-error the result is readonly.
 humidex_result.humidex = 1;
 // @ts-expect-error model is 'rana' or 'masterson'.

@@ -13,7 +13,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.coolingEffect,
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_cooling_effect.py.
+// Mirrors pythermalcomfort v4.9.0 tests/test_cooling_effect.py.
 describe("test_cooling_effect", () => {
   test.each([0.05, 0.3, 1.0])(
     "test_cooling_effect_ip_is_a_temperature_difference[%s]",
@@ -131,7 +131,7 @@ describe("cooling_effect (JS-only)", () => {
     expect(isDeepFrozen(result)).toBe(true);
   });
 
-  // Upstream's brentq raises ValueError on the NaN SET of a non-finite vapour pressure, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:248-278, deviation cooling_effect-3).
+  // Upstream's brentq raises ValueError on the NaN SET of a non-finite vapour pressure, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:267-297, deviation cooling_effect-3).
   test("a tdb of -238 returns 0 with upstream's notice", () => {
     const cold = { tdb: -238, tr: 25, vr: 0.8, met: 1.2, clo: 0.5 };
     for (const rh of [50, 0])

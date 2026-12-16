@@ -3,7 +3,7 @@ import { p_sat } from "../../src/psychrometrics/index.ts";
 import { p_sat as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors the p_sat case of pythermalcomfort v4.8.1 tests/test_psychrometrics.py.
+// Mirrors the p_sat case of pythermalcomfort v4.9.0 tests/test_psychrometrics.py.
 describe("test_psychrometrics", () => {
   test("test_p_sat", () => {
     expect(approx(p_sat(25), 3169.2, { abs: 1e-1 })).toBe(true);
@@ -11,7 +11,7 @@ describe("test_psychrometrics", () => {
   });
 });
 
-// Mirrors the p_sat row of pythermalcomfort v4.8.1 tests/test_utilities.py,
+// Mirrors the p_sat row of pythermalcomfort v4.9.0 tests/test_utilities.py,
 // with np.testing.assert_allclose's tolerance (rtol 1e-7, atol 1e-5), without
 // upstream's DeprecationWarning from an old import path the library does not
 // serve (deviation _shared-183).

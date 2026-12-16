@@ -15,7 +15,7 @@ const call =
   () =>
     (scale_wind_speed_log as (...a: unknown[]) => unknown)(...args);
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_environment.py, from
+// Mirrors pythermalcomfort v4.9.0 tests/test_environment.py, from
 // test_compare_results_wind_profile_calculator to test_large_and_small_z0;
 // its keyword calls are positional here, with undefined for a default, and
 // its array calls are element-wise.

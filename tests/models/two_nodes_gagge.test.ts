@@ -16,7 +16,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.twoNodes,
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_two_nodes_gagge.py. A
+// Mirrors pythermalcomfort v4.9.0 tests/test_two_nodes_gagge.py. A
 // `pytest.raises(ValueError, match="w_max")` becomes a throw whose message
 // names w_max, of the class the library maps that case to.
 describe("test_two_nodes_gagge", () => {
@@ -91,9 +91,9 @@ const position_message =
 const call = (inputs: unknown) =>
   two_nodes_gagge(inputs as Parameters<typeof two_nodes_gagge>[0]);
 
-// Mirrors the position cases of pythermalcomfort v4.8.1
+// Mirrors the position cases of pythermalcomfort v4.9.0
 // tests/test_choice_field.py through the model, whose inputs class receives
-// position (models/two_nodes_gagge.py:115).
+// position (models/two_nodes_gagge.py:134).
 describe("test_choice_field", () => {
   const allowed = ["sitting", "standing", "standing, forced convection"];
   const set = (position: unknown) => call({ ...base, position }).set;
@@ -173,7 +173,7 @@ describe("two_nodes_gagge (JS-only)", () => {
       );
   });
 
-  // Upstream returns SET(set=result) unrounded (models/two_nodes_gagge.py:133-146).
+  // Upstream returns SET(set=result) unrounded (models/two_nodes_gagge.py:152-165).
   test("calculate_ce returns the SET path's set, as upstream's SET, frozen", () => {
     for (const changed of [
       {},
@@ -190,7 +190,7 @@ describe("two_nodes_gagge (JS-only)", () => {
     }
   });
 
-  // Upstream's set, et and pmv_set are nan at base with tdb and tr -235, rounded or not, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:496-542, :572-574).
+  // Upstream's set, et and pmv_set are nan at base with tdb and tr -235, rounded or not, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:515-561, :572-574).
   test("a tdb and tr of -235 give a null set, et and pmv_set", () => {
     for (const round_output of [true, false]) {
       const result = two_nodes_gagge({
@@ -205,7 +205,7 @@ describe("two_nodes_gagge (JS-only)", () => {
     }
   });
 
-  // Upstream returns nan for all 18 outputs where the vapour pressure is not finite, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:248-278).
+  // Upstream returns nan for all 18 outputs where the vapour pressure is not finite, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:267-297).
   test.each([
     [50, true],
     [50, false],

@@ -20,7 +20,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.verticalTmpGradPpd,
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_vertical_tmp_grad_ppd.py.
+// Mirrors pythermalcomfort v4.9.0 tests/test_vertical_tmp_grad_ppd.py.
 // Upstream's arrays are called element-wise, and a UserWarning becomes a range row.
 describe("test_vertical_tmp_grad_ppd", () => {
   test.each(reference_table.data)(
@@ -33,9 +33,8 @@ describe("test_vertical_tmp_grad_ppd", () => {
     },
   );
 
-  // tests/test_vertical_tmp_grad_ppd.py:27-31 calls np.isclose without asserting its result; this asserts it.
   test("test_vertical_tmp_grad_ppd: vr 0.3", () => {
-    // Test for ValueError
+    // vr=0.3 is outside the 0.2 m/s limit, so the output is NaN
     expect(
       vertical_tmp_grad_ppd({
         tdb: 25,

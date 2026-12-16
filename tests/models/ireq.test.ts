@@ -15,7 +15,7 @@ const MET_400_W_M2 = 400.0 / 58.15;
 const allclose = (actual: unknown, expected: number) =>
   approx(actual as number, expected, { rel: 1e-5, abs: 1e-8 });
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_ireq.py.
+// Mirrors pythermalcomfort v4.9.0 tests/test_ireq.py.
 describe("test_ireq", () => {
   test("test_ireq_scalar_example", () => {
     const result = ireq({
@@ -490,7 +490,7 @@ describe("ireq (JS-only)", () => {
     expect(unmasked.dle_min).toBe("more than 8");
   });
 
-  // classes_input.py:1361-1374, deviation ireq-4.
+  // classes_input.py:1366-1379, deviation ireq-4.
   test.each([
     [{ met: 0.0, p: -1.0 }, "Metabolic rate (met) must be greater than 0."],
     [{ wme: -1.0, rh: 105.0 }, "External work (wme) must be non-negative."],

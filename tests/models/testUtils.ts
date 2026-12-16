@@ -258,7 +258,7 @@ export async function loadTestData(
  *
  * A number passes within upstream's `is_equal` band, `np.isclose(a, b,
  * atol=tol)` for a scalar and `np.allclose` for an array (`tests/conftest.py:114`
- * and `:109`, v4.8.1), with numpy's default rtol 1e-5 (see `approx`):
+ * and `:109`, v4.9.0), with numpy's default rtol 1e-5 (see `approx`):
  * `|actual - expected| <= tol + 1e-5 * |expected|`.
  *
  * @param {*} model_result - The output from the model function, which can be either a primitive value or an object.

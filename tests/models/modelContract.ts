@@ -42,7 +42,7 @@ export function isDeepFrozen(value: unknown): boolean {
  * `WCT`, `SportsHeatStressRisk`, `PredictedBodyTemperatures` and `IREQ` at
  * `classes_return.py:97, :111, :189, :207, :220, :234, :248, :261, :277,
  * :291, :304, :318, :334, :347, :360, :422, :442, :474, :487, :504, :569, :585,
- * :598, :638, :700, :716, :734, :747, :760, :1048, :1085, :1112`, and
+ * :598, :638, :700, :716, :734, :747, :760, :1048, :1085, :1113`, and
  * `@dataclass(frozen=True)`: `WorkCapacity` at `:773`),
  * and as `AdaptiveEN` is, although upstream's is a plain `@dataclass`
  * (`:145`, deviation adaptive_en-5).

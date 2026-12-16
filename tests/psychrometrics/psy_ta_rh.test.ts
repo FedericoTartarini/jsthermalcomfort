@@ -3,7 +3,7 @@ import { psy_ta_rh } from "../../src/psychrometrics/index.ts";
 import { psy_ta_rh as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors the psy_ta_rh case of pythermalcomfort v4.8.1
+// Mirrors the psy_ta_rh case of pythermalcomfort v4.9.0
 // tests/test_psychrometrics.py.
 describe("test_psychrometrics", () => {
   test("test_psy_ta_rh", () => {
@@ -17,7 +17,7 @@ describe("test_psychrometrics", () => {
   });
 });
 
-// Mirrors the psy_ta_rh row of pythermalcomfort v4.8.1 tests/test_utilities.py,
+// Mirrors the psy_ta_rh row of pythermalcomfort v4.9.0 tests/test_utilities.py,
 // its six fields, with np.testing.assert_allclose's tolerance (rtol 1e-7, atol
 // 1e-5), without upstream's DeprecationWarning from an old import path the
 // library does not serve (deviation _shared-185).

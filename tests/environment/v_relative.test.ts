@@ -3,7 +3,7 @@ import { v_relative } from "../../src/environment/index.ts";
 import { v_relative as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_environment.py, test_v_relative,
+// Mirrors pythermalcomfort v4.9.0 tests/test_environment.py, test_v_relative,
 // its array case one call per element, with np.allclose's tolerance (rtol
 // 1e-5, atol 1e-8 or the test's 1e-6).
 describe("test_environment", () => {
@@ -26,7 +26,7 @@ describe("test_environment", () => {
   });
 });
 
-// Mirrors the v_relative row of pythermalcomfort v4.8.1 tests/test_utilities.py,
+// Mirrors the v_relative row of pythermalcomfort v4.9.0 tests/test_utilities.py,
 // one call per element, with np.testing.assert_allclose's tolerance (rtol
 // 1e-7, atol 1e-8), without upstream's DeprecationWarning from an old import
 // path the library does not serve (deviation _shared-138).

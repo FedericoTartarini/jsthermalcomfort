@@ -234,7 +234,7 @@ export interface ChoiceField {
  * An instance of a class, which the parse checks with `instanceof`, as
  * upstream checks `isinstance`, and fails with `message`, upstream's own text
  * for that check, as a `TypeError`: `sports_heat_stress_risk`'s `sport`, a
- * `_SportsValues` (`classes_input.py:1262-1265`). It takes no default, as
+ * `_SportsValues` (`classes_input.py:1267-1270`). It takes no default, as
  * `sport` has none.
  */
 export interface InstanceField {
@@ -268,7 +268,7 @@ export type DerivedInfo = Readonly<Record<string, DerivedField>>;
  * The value type of each kind. The input kinds take upstream's names: the
  * `numeric_field` and `choice_field` helpers (`classes_input.py:19, :23`),
  * the `is_bool` metadata key (`classes_input.py:66, :125`) and the
- * `isinstance` check (`classes_input.py:1262`). A `choice` is a `string`: the
+ * `isinstance` check (`classes_input.py:1267`). A `choice` is a `string`: the
  * parse accepts it in any case and returns it as given. An `instance` is an
  * instance of its entry's class (`KindValue`). A `flag` output is a
  * `boolean`, where upstream's `_as_flag` returns 1.0 or 0.0, and a

@@ -11,7 +11,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.at,
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_at.py. Its is_equal
+// Mirrors pythermalcomfort v4.9.0 tests/test_at.py. Its is_equal
 // (tests/conftest.py:100-115) is np.isclose or np.allclose with the given atol
 // and the default rtol, 1e-5, and its list call runs element-wise.
 describe("test_at", () => {
@@ -22,7 +22,6 @@ describe("test_at", () => {
     validateResult(result, outputs, tolerance, inputs);
   });
 
-  // tests/test_at.py:25 calls is_equal without asserting its result; this asserts it.
   test("test_at_list_input", () => {
     const tdb = [25, 25, 25];
     const rh = [30, 30, 30];
@@ -34,7 +33,8 @@ describe("test_at", () => {
     });
   });
 
-  // tests/test_at.py:31 never asserts its 25.3; 4.8.1 returns 30.9 (decision 253, pythermalcomfort#527).
+  // BoM formula with radiation: AT = tdb + 0.348 e - 0.70 v + 0.70 q / (v + 10) - 4.25,
+  // with e = 9.47 hPa at 25 °C and 30% RH, gives 25 + 3.30 - 0.07 + 6.93 - 4.25 = 30.9.
   test("test_at_q", () => {
     const result = at({ tdb: 25, rh: 30, v: 0.1, q: 100 });
     expect(approx(result.at, 30.9, { rel: 1e-5, abs: 0.1 })).toBe(true);

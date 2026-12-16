@@ -13,7 +13,7 @@ const call =
   () =>
     (body_surface_area as (...a: unknown[]) => unknown)(...args);
 
-// Mirrors the body_surface_area cases of pythermalcomfort v4.8.1
+// Mirrors the body_surface_area cases of pythermalcomfort v4.9.0
 // tests/test_utilities.py; its keyword call is positional here.
 describe("test_utilities", () => {
   test("test_body_surface_area", () => {

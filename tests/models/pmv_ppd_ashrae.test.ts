@@ -38,7 +38,7 @@ const ashrae_rows = assertNonEmptyRows(
   "pmv_ppd_ashrae ASHRAE rows",
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_pmv_ppd_ashrae.py.
+// Mirrors pythermalcomfort v4.9.0 tests/test_pmv_ppd_ashrae.py.
 describe("test_pmv_ppd_ashrae", () => {
   test.each(ashrae_rows)("test_pmv_ppd: fixture case %#", (row) => {
     const { inputs, outputs } = row;
@@ -639,7 +639,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
     );
   });
 
-  // _internal/ashrae55.py:45-83; clo < 0.7 and met < 1.3, the only case these limits apply to.
+  // _internal/ashrae55.py:48-86; clo < 0.7 and met < 1.3, the only case these limits apply to.
   describe("airspeed limits without airspeed control", () => {
     const ashrae = (tdb: number, vr: number, inputs: Partial<Inputs> = {}) =>
       pmv_ppd_ashrae({

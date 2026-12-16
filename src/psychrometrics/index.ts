@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 // `kind` keeps the export order below, whose functions follow the page
-// order of pythermalcomfort v4.8.1's `docs/documentation/psychrometrics.rst`.
+// order of pythermalcomfort v4.9.0's `docs/documentation/psychrometrics.rst`.
 import { antoine } from "./antoine.ts";
 import { p_sat } from "./p_sat.ts";
 import { p_sat_torr } from "./p_sat_torr.ts";

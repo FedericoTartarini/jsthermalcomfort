@@ -17,7 +17,7 @@ function expectClose(actual: number, expected: number, atol: number) {
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(atol);
 }
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_clothing.py, array inputs run
+// Mirrors pythermalcomfort v4.9.0 tests/test_clothing.py, array inputs run
 // element-wise.
 describe("test_clothing", () => {
   test("test_intrinsic_insulation_ensemble", () => {
@@ -171,7 +171,7 @@ describe("test_clothing", () => {
   });
 });
 
-// Mirrors the clothing rows of pythermalcomfort v4.8.1
+// Mirrors the clothing rows of pythermalcomfort v4.9.0
 // tests/test_utilities.py, calling each function from the `clothing`
 // namespace that each case names, without upstream's DeprecationWarning from
 // an old import path the library does not serve (deviation _shared-173,

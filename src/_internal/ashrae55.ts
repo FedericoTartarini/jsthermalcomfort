@@ -8,7 +8,7 @@ import { _valid_range } from "./validation.ts";
 
 /**
  * ASHRAE 55's limits that `_check_ashrae55_compliance` checks, keyed as its
- * keyword arguments: the Table 7.3.4 single-variable limits, and `v_limited`'s.
+ * keyword arguments: its single-variable limits, and `v_limited`'s.
  * The models that call it reference these from their `*_INFO`.
  */
 export const ASHRAE_55_LIMITS = deepFreeze({
@@ -38,7 +38,7 @@ export const ASHRAE_55_COMPLIANCE_STANDARDS = deepFreeze([
 export const ASHRAE_55_STILL_AIR_THRESHOLD = 0.1;
 
 /**
- * The fixed airspeed bounds of the §7.2.1.2 `airspeed_control` rules: `any`
+ * The fixed airspeed bounds of the §5.3.4.2 `airspeed_control` rules: `any`
  * at every operative temperature, `cool` when the operative temperature is at
  * or below 23 °C.
  */
@@ -49,7 +49,7 @@ const ASHRAE_55_AIRSPEED_NO_CONTROL = deepFreeze({
 
 /**
  * The keyword arguments `_check_ashrae55_compliance` takes. Upstream reads
- * `clo` wherever `met` is given (`_internal/ashrae55.py:98-99` at v4.8.1),
+ * `clo` wherever `met` is given (`_internal/ashrae55.py:101-102` at v4.9.0),
  * and raises `ValueError` where `airspeed_control` is false without `v`,
  * `met` or `clo` (`:39-43`), so the type requires them there.
  */
@@ -81,10 +81,14 @@ type Ashrae55Kwargs = {
 /**
  * ASHRAE 55-2023 input applicability check.
  *
- * Implements the Table 7.3.4 single-variable limits and the §7.2.1.2
- * `airspeed_control` cross-variable rules. Single-use compliance checks for other
- * standards (ISO 7730, ISO 7933, fan_heatwaves) live inline in the respective model
- * files.
+ * Implements single-variable limits and the §5.3.4.2 `airspeed_control` rules, which
+ * combine several variables. The `tdb`, `tr` and `v` ranges are the sensor
+ * measurement ranges of Table 7-1 (which §7.3.4 refers to), not model applicability
+ * limits stated by the standard. `met` <= 4 and `clo` <= 1.5 are the scope of the
+ * standard (§5.2.1.4 and §5.2.2.3). `set_tmp` no longer uses this check
+ * ([pythermalcomfort#580](https://github.com/pythermalcomfort/pythermalcomfort/issues/580)).
+ * Single-use compliance checks for other standards (ISO 7730, ISO 7933, fan_heatwaves)
+ * live inline in the respective model files.
  *
  * `v_param_name` (default `"v"`) controls how the airspeed variable is rendered in
  * the range rows emitted by this function. Callers whose signature names the airspeed

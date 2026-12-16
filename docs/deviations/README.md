@@ -4,7 +4,7 @@ title: Deviation registers
 
 # Deviation registers
 
-Every difference between this library and pythermalcomfort v4.8.1, whose `.py` is the only standard, is a whitelisted mechanical translation or v2 documentation that replaces none of upstream's text, a representation mapping or a row in a register here (ADRs 0019, 0027, 0028). The user approves each class and addition once, and reviews each row outside them and each row flagged as doubtful (ADR 0019).
+Every difference between this library and pythermalcomfort v4.9.0, whose `.py` is the only standard, is a whitelisted mechanical translation or v2 documentation that replaces none of upstream's text, a representation mapping or a row in a register here (ADRs 0019, 0027, 0028). The user approves each class and addition once, and reviews each row outside them and each row flagged as doubtful (ADR 0019).
 
 - `<model>.md` holds one main model's rows, named after upstream's function (`utci.md`). A model's ticket creates its register when it migrates the model. A model with no register here has not been migrated yet, and its differences from upstream are not recorded yet. `JOS3.md` is the exception: JOS3 stays JavaScript (ADR 0018), and its register holds only the differences in its comments.
 - `_shared.md` holds the rows that belong to no single model: library-wide constants (`Units`), the shared infrastructure (the inputs parse, `classifyFromBins`, `ModelInfo`) and the helpers, whether a model calls them or not.
@@ -136,7 +136,7 @@ A register is a Markdown file with a title, a line naming the model, one table w
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id            | The register's file name without `.md`, a hyphen and a number: `utci-1`, `_shared-3`. Rows are numbered from 1 as they are added, and a number is never reused.                             |
 | part          | One of `input`, `output`, `logic`, `comment`, `v2-addition` or `structure`. `structure` holds a difference in where code sits.                                                              |
-| upstream site | The path under `pythermalcomfort/` and the line at v4.8.1, in a code span (`models/utci.py:155`), or `none` where upstream has nothing.                                                     |
+| upstream site | The path under `pythermalcomfort/` and the line at v4.9.0, in a code span (`models/utci.py:155`), or `none` where upstream has nothing.                                                     |
 | TS site       | The file and the symbol the row is about, each in a code span: `` `src/models/heat_index_rothfusz.ts` `HI.warnings` ``. A symbol is a top-level name, exported or not, followed by members. |
 | reason        | Why the library differs, in a sentence.                                                                                                                                                     |
 | class/ADR     | `C: <class> (ADR 00xx)` for an instance of a class above, `addition: <addition> (ADR 00xx)`, `ADR 00xx` for another deviation an ADR approves, or `none` for any other row.                 |
@@ -203,10 +203,9 @@ Run it alone with `npm test -- tests/deviations.test.ts`.
 
 ## Mirrored tests that depart from upstream's
 
-The header of `tests/models/testUtils.ts` sets how a test mirrors upstream's. This section lists each mirrored test that departs from its upstream test on purpose, and each upstream test or module with no mirror. Upstream's tests are cited from its repository root, and its modules from `pythermalcomfort/`, at v4.8.1.
+The header of `tests/models/testUtils.ts` sets how a test mirrors upstream's. This section lists each mirrored test that departs from its upstream test on purpose, and each upstream test or module with no mirror. Upstream's tests are cited from its repository root, and its modules from `pythermalcomfort/`, at v4.9.0.
 
-- `tests/test_at.py:31`, `test_at_q`, calls `is_equal(result, 25.3, 0.1)` without `assert`, and 4.8.1 returns 30.9. `tests/models/at.test.ts` asserts 30.9 (`.scratch/v2-all-models/decisions.md`, decision 253; [pythermalcomfort#527](https://github.com/pythermalcomfort/pythermalcomfort/issues/527)).
-- `tests/test_esi.py:36`, `:37` and `:38`, `test_esi_boundary_conditions`, never assert their 16.5, 19.5 and 18.0 (`:49`), and 4.8.1 returns 19.9, 33.1 and 24.8. `tests/models/esi.test.ts` asserts 19.9, 33.1 and 24.8 (decision 253; [pythermalcomfort#527](https://github.com/pythermalcomfort/pythermalcomfort/issues/527)).
+- `tests/test_set.py:72`, `test_set_limit_inputs_is_deprecated`, expects a `DeprecationWarning` and an unchanged result where `limit_inputs` is passed, and `:88`, `test_limit_inputs_removed_by_4_11`, is skipped until 4.11. The library's `set_tmp` takes no `limit_inputs` (`set_tmp-9`), so `tests/models/set_tmp.test.ts` expects a `TypeError` in the first and runs the second.
 - `tests/test_choice_field.py:55`, the four `series` cases of `test_choice_fields_preserve_valid_values`, pass a pandas Series, which has no JavaScript counterpart. They are todos in `tests/models/phs.test.ts`, `tests/models/ridge_regression_predict_t_re_t_sk.test.ts`, `tests/models/two_nodes_gagge.test.ts` and `tests/models/work_capacity_dunne.test.ts`.
 - `tests/test_environment.py:292`, `test_legacy_scale_wind_speed_log_shims`, reads the deprecated alias `scale_wind_speed_log` from `pythermalcomfort.utils` (`[package]`) and from `pythermalcomfort.utils.scale_wind_speed_log` (`[submodule]`). ADR 0010 keeps no deprecated alias, so the library has none (`_shared-169`), and the test is a todo in `tests/environment/scale_wind_speed_log.test.ts`.
 - `tests/test_classes_return.py` tests `AutoStrMixin`'s `str`, `repr` and `getitem`. It has no counterpart here, since Python's presentation has no JavaScript equivalent (decision 99).

@@ -863,6 +863,8 @@ set_result.set = 1;
 set_tmp({ ...set_inputs, position: "lying" });
 // @ts-expect-error set_tmp takes no units.
 set_tmp({ ...set_inputs, units: "SI" });
+// @ts-expect-error set_tmp takes no limit_inputs, which upstream deprecates.
+set_tmp({ ...set_inputs, limit_inputs: false });
 
 // use_fans_heatwaves takes position as two_nodes_gagge does, and returns the
 // heat strain flags as true, false or null.

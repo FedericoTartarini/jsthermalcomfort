@@ -162,12 +162,12 @@ describe("NPM Package", () => {
     );
   });
 
-  it("should have utilities.CLO_INDIVIDUAL_GARMENT_GROUPS", () => {
+  it("should have utilities.clo_individual_garment_groups", () => {
     expect(jsthermalcomfort.utilities).toHaveProperty(
-      "CLO_INDIVIDUAL_GARMENT_GROUPS",
+      "clo_individual_garment_groups",
     );
-    expect(namedExports.CLO_INDIVIDUAL_GARMENT_GROUPS).toBe(
-      jsthermalcomfort.utilities.CLO_INDIVIDUAL_GARMENT_GROUPS,
+    expect(namedExports.clo_individual_garment_groups).toBe(
+      jsthermalcomfort.utilities.clo_individual_garment_groups,
     );
   });
 

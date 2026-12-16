@@ -1,3 +1,5 @@
+import { deepFreeze } from "../_internal/modelInfo.ts";
+
 /**
  * Met values of typical tasks.
  *
@@ -143,13 +145,147 @@ export const clo_individual_garments: Readonly<Record<string, number>> =
     "Single-breasted coat (thick)": 0.44,
     "Double-breasted coat (thin)": 0.42,
     "Double-breasted coat (thick)": 0.48,
+    "Sweater vest (thin)": 0.13,
+    "Sweater vest (thick)": 0.22,
+    "Sandals/thongs": 0.02,
+    "Net chair": 0.0,
+    "Wooden side arm chair": 0.0,
   });
+
+/**
+ * Keys of `clo_individual_garments` grouped as in the ASHRAE 55 garment table.
+ *
+ * The groups list the keys in the order of the garment insulation table of
+ * ASHRAE 55 [55ASHRAE2023](../../docs/references.md#55ashrae2023), followed by chair
+ * adjustments. A freely available copy of both tables is
+ * [Addendum h to ASHRAE 55-2010](https://www.ashrae.org/File%20Library/Technical%20Resources/Standards%20and%20Guidelines/Standards%20Addenda/55_2010_h_Final.pdf).
+ * The table numbers 5.2.2.2B and 5.2.2.2C refer to that addendum.
+ * Every garment key appears in one group. Chair values are optional additions to
+ * the insulation of an ensemble, rather than garments to wear.
+ *
+ * Existing dictionary keys retain their historical names and values. In
+ * particular, `Long sleeve shirt (thin/thick)` refers to the sweater rows,
+ * and `Sleeveless, scoop-neck shirt (thin/thick)` to the dress rows.
+ * `Sleeveless vest (thin/thick)` refers to lined suit vests; the separate
+ * `Sweater vest (thin/thick)` keys are the package's names for the standard's
+ * "Sleeveless vest (thin/thick)" rows under Sweaters, which have different
+ * insulation values.
+ * The legacy key `Shoes or sandals` represents the table's "Shoes" row.
+ * Use the separate `Sandals/thongs` entry for sandals to avoid selecting them
+ * twice.
+ *
+ * Upstream's `clo_individual_garment_groups` (`utilities.py:274`), with its text
+ * from `docs/documentation/clothing.rst:182-200`, frozen (deviation
+ * _shared-156).
+ *
+ * @example
+ * To build a grouped selection list without duplicating the insulation data:
+ *
+ * ```ts
+ * import {
+ *   clo_individual_garments,
+ *   clo_individual_garment_groups,
+ * } from "jsthermalcomfort/utilities";
+ *
+ * for (const [group, garment_keys] of Object.entries(
+ *   clo_individual_garment_groups,
+ * )) {
+ *   console.log(group);
+ *   for (const key of garment_keys) {
+ *     console.log(key, clo_individual_garments[key]);
+ *   }
+ * }
+ * ```
+ */
+export const clo_individual_garment_groups: Readonly<
+  Record<string, readonly string[]>
+> = deepFreeze({
+  Underwear: [
+    "Bra",
+    "Women's underwear",
+    "Men's underwear",
+    "T-shirt",
+    "Half slip",
+    "Long underwear bottoms",
+    "Full slip",
+    "Long underwear top",
+  ],
+  Footwear: [
+    "Ankle socks",
+    "Panty hose",
+    "Sandals/thongs",
+    "Shoes or sandals",
+    "Slippers",
+    "Calf length socks",
+    "Knee socks (thick)",
+    "Boots",
+  ],
+  "Shirts and Blouses": [
+    "Sleeveless scoop-neck blouse",
+    "Short-sleeve knit shirt",
+    "Short-sleeve dress shirt",
+    "Long-sleeve dress shirt",
+    "Long-sleeve flannel shirt",
+    "Long-sleeve sweat shirt",
+  ],
+  "Trousers and Coveralls": [
+    "Short shorts",
+    "Walking shorts",
+    "Thin trousers",
+    "Thick trousers",
+    "Sweatpants",
+    "Overalls",
+    "Coveralls",
+  ],
+  "Dress and Skirts": [
+    "Thin skirt",
+    "Thick skirt",
+    "Sleeveless, scoop-neck shirt (thin)",
+    "Sleeveless, scoop-neck shirt (thick)",
+    "Short-sleeve shirt dress",
+    "Long-sleeve shirt dress (thin)",
+    "Long-sleeve shirt dress (thick)",
+  ],
+  Sweaters: [
+    "Sweater vest (thin)",
+    "Sweater vest (thick)",
+    "Long sleeve shirt (thin)",
+    "Long sleeve shirt (thick)",
+  ],
+  "Suit Jackets and Vests": [
+    "Sleeveless vest (thin)",
+    "Sleeveless vest (thick)",
+    "Single-breasted coat (thin)",
+    "Single-breasted coat (thick)",
+    "Double-breasted coat (thin)",
+    "Double-breasted coat (thick)",
+  ],
+  "Sleepwear and Robes": [
+    "Sleeveless short gown (thin)",
+    "Sleeveless long gown (thin)",
+    "Short-sleeve hospital gown",
+    "Short-sleeve short robe (thin)",
+    "Short-sleeve pajamas",
+    "Long-sleeve long gown",
+    "Long-sleeve short wrap robe (thick)",
+    "Long-sleeve pajamas (thick)",
+    "Long-sleeve long wrap robe (thick)",
+  ],
+  Chairs: [
+    "Net chair",
+    "Metal chair",
+    "Wooden side arm chair",
+    "Wooden stool",
+    "Standard office chair",
+    "Executive chair",
+  ],
+});
 
 /**
  * This dictionary contains the reflection coefficients, Fr, for different
  * special materials
  *
- * Upstream's `f_r_garments` (`utilities.py:268-281`), frozen (deviation
+ * Upstream's `f_r_garments` (`utilities.py:356-369`), frozen (deviation
  * _shared-171).
  *
  * @example
@@ -178,7 +314,7 @@ export const f_r_garments: Readonly<Record<string, number>> = Object.freeze({
  * The data comes from Hui Zhang's experiments
  * https://escholarship.org/uc/item/3f4599hx
  *
- * Upstream's `DefaultSkinTemperature` (`utilities.py:284-307`), a
+ * Upstream's `DefaultSkinTemperature` (`utilities.py:372-395`), a
  * `NamedTuple` class, becomes a frozen object of its defaults, in its field
  * order (deviation _shared-172).
  *
@@ -229,151 +365,3 @@ export const DefaultSkinTemperature: Readonly<
   right_leg: 32.8,
   right_foot: 33.3,
 });
-
-/**
- * The keys of `clo_individual_garments` grouped under the eight headings of
- * ASHRAE 55's garment insulation table, in the table's order, with the chairs
- * as a last group in the chair table's order. The headings and rows are those
- * of Table 5.2.2.2B and Table 5.2.2.2C as printed in Addendum h to ASHRAE
- * 55-2010 (2013); Addendum f to 55-2020 (2021) refers to these tables as
- * Tables 5-3 and 5-4. Every key is in exactly one group, so the sum over the
- * garments chosen from these groups is the sum over the same keys of
- * `clo_individual_garments`.
- *
- * pythermalcomfort has no counterpart: its `clo_individual_garments` is a flat
- * dict with no groups. This export is added for a caller that lists the
- * garments under the table's headings (deviation _shared-153).
- * `clo_individual_garments` itself is not re-ordered, re-keyed or added to.
- *
- * Each key is placed with the row whose value it holds. Where the key's name
- * differs from that row's:
- *
- * - "Shoes or sandals" (0.02) has the value of Footwear's "Shoes" and
- *   "Sandals/thongs".
- * - "Sleeveless vest (thin)" (0.10) and "Sleeveless vest (thick)" (0.17) have
- *   the values of the Suit Jackets and Vests rows of those names. The
- *   Sweaters rows of the same names (0.13 and 0.22) have no key.
- * - "Long sleeve shirt (thin)" (0.25) and "Long sleeve shirt (thick)" (0.36)
- *   have the values of the Sweaters' "Long-sleeve" rows; Shirts and Blouses
- *   has no row at 0.36.
- * - "Sleeveless, scoop-neck shirt (thin)" (0.23) and "Sleeveless, scoop-neck
- *   shirt (thick)" (0.27) have the values of the Dress and Skirts'
- *   "Sleeveless, scoop neck" rows; Shirts and Blouses has no row at 0.23 or
- *   0.27, and its "Sleeveless/scoop-neck blouse" (0.12) is the key
- *   "Sleeveless scoop-neck blouse".
- *
- * @example
- * ```ts
- * import { CLO_INDIVIDUAL_GARMENT_GROUPS } from "jsthermalcomfort/utilities";
- *
- * console.log(CLO_INDIVIDUAL_GARMENT_GROUPS[8]);
- * // { group: "Chairs", garments: ["Metal chair", "Wooden stool", "Standard office chair", "Executive chair"] }
- * ```
- */
-export const CLO_INDIVIDUAL_GARMENT_GROUPS: readonly Readonly<{
-  group: string;
-  garments: readonly (keyof typeof clo_individual_garments)[];
-}>[] = Object.freeze(
-  [
-    {
-      group: "Underwear",
-      garments: [
-        "Bra",
-        "Women's underwear",
-        "Men's underwear",
-        "T-shirt",
-        "Half slip",
-        "Long underwear bottoms",
-        "Full slip",
-        "Long underwear top",
-      ],
-    },
-    {
-      group: "Footwear",
-      garments: [
-        "Ankle socks",
-        "Panty hose",
-        "Shoes or sandals",
-        "Slippers",
-        "Calf length socks",
-        "Knee socks (thick)",
-        "Boots",
-      ],
-    },
-    {
-      group: "Shirts and Blouses",
-      garments: [
-        "Sleeveless scoop-neck blouse",
-        "Short-sleeve knit shirt",
-        "Short-sleeve dress shirt",
-        "Long-sleeve dress shirt",
-        "Long-sleeve flannel shirt",
-        "Long-sleeve sweat shirt",
-      ],
-    },
-    {
-      group: "Trousers and Coveralls",
-      garments: [
-        "Short shorts",
-        "Walking shorts",
-        "Thin trousers",
-        "Thick trousers",
-        "Sweatpants",
-        "Overalls",
-        "Coveralls",
-      ],
-    },
-    {
-      group: "Dress and Skirts",
-      garments: [
-        "Thin skirt",
-        "Thick skirt",
-        "Sleeveless, scoop-neck shirt (thin)",
-        "Sleeveless, scoop-neck shirt (thick)",
-        "Short-sleeve shirt dress",
-        "Long-sleeve shirt dress (thin)",
-        "Long-sleeve shirt dress (thick)",
-      ],
-    },
-    {
-      group: "Sweaters",
-      garments: ["Long sleeve shirt (thin)", "Long sleeve shirt (thick)"],
-    },
-    {
-      group: "Suit Jackets and Vests",
-      garments: [
-        "Sleeveless vest (thin)",
-        "Sleeveless vest (thick)",
-        "Single-breasted coat (thin)",
-        "Single-breasted coat (thick)",
-        "Double-breasted coat (thin)",
-        "Double-breasted coat (thick)",
-      ],
-    },
-    {
-      group: "Sleepwear and Robes",
-      garments: [
-        "Sleeveless short gown (thin)",
-        "Sleeveless long gown (thin)",
-        "Short-sleeve hospital gown",
-        "Short-sleeve short robe (thin)",
-        "Short-sleeve pajamas",
-        "Long-sleeve long gown",
-        "Long-sleeve short wrap robe (thick)",
-        "Long-sleeve pajamas (thick)",
-        "Long-sleeve long wrap robe (thick)",
-      ],
-    },
-    {
-      group: "Chairs",
-      garments: [
-        "Metal chair",
-        "Wooden stool",
-        "Standard office chair",
-        "Executive chair",
-      ],
-    },
-  ].map(({ group, garments }) =>
-    Object.freeze({ group, garments: Object.freeze(garments) }),
-  ),
-);

@@ -12,7 +12,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.cloTout,
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_clo_tout.py.
+// Mirrors pythermalcomfort v4.9.0 tests/test_clo_tout.py.
 describe("test_clo_tout", () => {
   test.each(reference_table.data)("test_clo_tout: fixture case %#", (entry) => {
     const { inputs, outputs } = entry;
@@ -24,6 +24,19 @@ describe("test_clo_tout", () => {
 
     validateResult(result, outputs, tolerance, inputs);
   });
+
+  // Deviation _shared-7: the parse throws RangeError for a NaN input.
+  test.each([
+    ["SI", 27, 0],
+    ["IP", 80.6, 32],
+  ] as const)(
+    "test_clo_tout_returns_nan_for_a_nan_input[%s]",
+    (units, warm, cold) => {
+      expect(clo_tout({ tout: warm, units }).clo_tout).toBe(0.46);
+      expect(clo_tout({ tout: cold, units }).clo_tout).toBe(0.82);
+      expect(() => clo_tout({ tout: NaN, units })).toThrow(RangeError);
+    },
+  );
 });
 
 describeModelContract(clo_tout, CLO_TOUT_INFO, { tout: 20 });

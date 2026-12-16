@@ -11,7 +11,7 @@ import {
 } from "../../src/utilities/index.ts";
 
 // JS-only: upstream has no test of its constants. The expected values are
-// copied from pythermalcomfort v4.8.1 `utilities.py:13-20`.
+// copied from pythermalcomfort v4.9.0 `utilities.py:13-20`.
 describe("utilities constants", () => {
   test.each([
     ["c_to_k", c_to_k, 273.15],

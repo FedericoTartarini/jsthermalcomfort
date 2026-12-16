@@ -3,7 +3,7 @@ import { operative_tmp } from "../../src/environment/index.ts";
 import { operative_tmp as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_environment.py, test_t_o; its
+// Mirrors pythermalcomfort v4.9.0 tests/test_environment.py, test_t_o; its
 // keyword calls are positional here.
 describe("test_environment", () => {
   test("test_t_o", () => {
@@ -22,7 +22,7 @@ describe("test_environment", () => {
   });
 });
 
-// Mirrors the operative_tmp row of pythermalcomfort v4.8.1
+// Mirrors the operative_tmp row of pythermalcomfort v4.9.0
 // tests/test_utilities.py, one call per element, with
 // np.testing.assert_allclose's tolerance (rtol 1e-7, atol 0.01), without
 // upstream's DeprecationWarning from an old import path the library does not

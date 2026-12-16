@@ -168,7 +168,7 @@ function _set_for_cooling_effect(
   clo: number,
   wme: number,
 ): number {
-  // mirrors set_tmp(..., calculate_ce=True, limit_inputs=False).set, without
+  // mirrors set_tmp(..., calculate_ce=True).set, without
   // the per-call input validation/dataclass overhead of the public API stack
   const vapor_pressure = (rh * _p_sat_torr(tdb)) / 100.0;
   return _gagge_two_nodes_optimized(

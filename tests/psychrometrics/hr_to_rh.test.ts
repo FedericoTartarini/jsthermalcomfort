@@ -2,7 +2,7 @@ import { expect, describe, it, test } from "vitest";
 import { hr_to_rh, psy_ta_rh } from "../../src/psychrometrics/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors the hr_to_rh row of pythermalcomfort v4.8.1 tests/test_utilities.py,
+// Mirrors the hr_to_rh row of pythermalcomfort v4.9.0 tests/test_utilities.py,
 // with np.testing.assert_allclose's tolerance (rtol 1e-7, atol 1e-8), without
 // upstream's DeprecationWarning from an old import path the library does not
 // serve (deviation _shared-186).

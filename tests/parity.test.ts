@@ -523,7 +523,7 @@ describe("exemptions", () => {
 
 const PINS = {
   python: "3.12.15",
-  packages: { numpy: "2.5.4", pythermalcomfort: "4.8.1" },
+  packages: { numpy: "2.5.4", pythermalcomfort: "4.9.0" },
 };
 
 function header(overrides: Partial<Header> = {}): Header {
@@ -560,7 +560,7 @@ describe("check_header", () => {
       'header: machine "arm64", expected "x86_64"',
       'header: python "3.13.1", expected the pinned "3.12.15"',
       'header: numpy "2.4.0", expected the pinned "2.5.4"',
-      'header: pythermalcomfort missing, expected the pinned "4.8.1"',
+      'header: pythermalcomfort missing, expected the pinned "4.9.0"',
       'header: scipy "1.18.1" is not pinned',
     ]);
   });
@@ -571,7 +571,7 @@ describe("read_pins", () => {
     const pins = read_pins(root);
     expect(pins.python).toMatch(/^3\.12\.\d+$/);
     expect(pins.packages).toMatchObject({
-      pythermalcomfort: "4.8.1",
+      pythermalcomfort: "4.9.0",
       scipy: "1.18.1",
     });
   });
@@ -635,7 +635,7 @@ const MODELS: readonly ParityModel[] = [
     info: CLO_TOUT_INFO,
     run: (inputs) =>
       clo_tout(inputs as unknown as Parameters<typeof clo_tout>[0]),
-    // Upstream rounds clo_tout with np.around (models/clo_tout.py:80).
+    // Upstream rounds clo_tout with np.around (models/clo_tout.py:81).
     rounded: () => ["clo_tout"],
     warnings: true,
   },
@@ -754,7 +754,7 @@ const MODELS: readonly ParityModel[] = [
       phs({ ...inputs, standard: model } as unknown as Parameters<
         typeof phs
       >[0]),
-    // Upstream rounds every output with np.around (models/phs.py:448-453).
+    // Upstream rounds every output with np.around (models/phs.py:458-463).
     rounded: ({ round_output }) =>
       round_output === true ? Object.keys(PHS_INFO.outputs) : [],
     // V8's Math.exp differs from glibc's exp by an ulp on some arguments, and
@@ -836,7 +836,7 @@ const MODELS: readonly ParityModel[] = [
     info: SET_TMP_INFO,
     run: (inputs) =>
       set_tmp(inputs as unknown as Parameters<typeof set_tmp>[0]),
-    // Upstream rounds set with np.around (models/set_tmp.py:153-154).
+    // Upstream rounds set with np.around (models/set_tmp.py:163-164).
     rounded: ({ round_output }) => (round_output === true ? ["set"] : []),
     warnings: true,
   },
@@ -862,13 +862,11 @@ const MODELS: readonly ParityModel[] = [
         sport: Sports[inputs.sport as keyof typeof Sports],
       }),
     // Upstream floors the risk level to one decimal and rounds the thresholds
-    // with Python's round (models/sports_heat_stress_risk.py:425-437).
-    rounded: () => [
-      "risk_level_interpolated",
-      "t_medium",
-      "t_high",
-      "t_extreme",
-    ],
+    // with Python's round (models/sports_heat_stress_risk.py:467-479).
+    rounded: ({ round_output }) =>
+      round_output === true
+        ? ["risk_level_interpolated", "t_medium", "t_high", "t_extreme"]
+        : [],
     warnings: true,
   },
   {
@@ -886,8 +884,8 @@ const MODELS: readonly ParityModel[] = [
       two_nodes_gagge(
         inputs as unknown as Parameters<typeof two_nodes_gagge>[0],
       ),
-    // Upstream rounds every output with np.around (models/two_nodes_gagge.py:205-207),
-    // but not the SET that calculate_ce returns (:146).
+    // Upstream rounds every output with np.around (models/two_nodes_gagge.py:224-226),
+    // but not the SET that calculate_ce returns (:165).
     rounded: ({ round_output, calculate_ce }) =>
       round_output === true && calculate_ce !== true
         ? Object.keys(TWO_NODES_GAGGE_INFO.outputs)

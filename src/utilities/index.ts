@@ -6,12 +6,12 @@
  * @packageDocumentation
  */
 // `kind` keeps the export order below, whose functions follow the page order
-// of pythermalcomfort v4.8.1's `docs/documentation/utilities_functions.rst`.
+// of pythermalcomfort v4.9.0's `docs/documentation/utilities_functions.rst`.
 import {
   met_typical_tasks,
   clo_typical_ensembles,
   clo_individual_garments,
-  CLO_INDIVIDUAL_GARMENT_GROUPS,
+  clo_individual_garment_groups,
   f_r_garments,
   DefaultSkinTemperature,
 } from "./reference_tables.ts";
@@ -50,7 +50,7 @@ export {
   met_typical_tasks,
   clo_typical_ensembles,
   clo_individual_garments,
-  CLO_INDIVIDUAL_GARMENT_GROUPS,
+  clo_individual_garment_groups,
   f_r_garments,
   DefaultSkinTemperature,
   Standard,
@@ -81,7 +81,7 @@ export default {
   met_typical_tasks,
   clo_typical_ensembles,
   clo_individual_garments,
-  CLO_INDIVIDUAL_GARMENT_GROUPS,
+  clo_individual_garment_groups,
   f_r_garments,
   DefaultSkinTemperature,
   Standard,

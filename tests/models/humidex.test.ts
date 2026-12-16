@@ -15,7 +15,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.humidex,
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_humidex.py. Its math.isclose
+// Mirrors pythermalcomfort v4.9.0 tests/test_humidex.py. Its math.isclose
 // keeps its default rel_tol, 1e-9.
 describe("test_humidex", () => {
   test.each(reference_table.data)("test_humidex: fixture case %#", (entry) => {
@@ -58,6 +58,19 @@ describe("test_humidex", () => {
 
     result = humidex({ tdb: 31, rh: 55, model: "masterson" });
     expect(approx(result.humidex, 39.3, { abs: 0.01 })).toBe(true);
+  });
+
+  // Deviation _shared-7: the parse throws RangeError for a NaN input.
+  test.each(
+    (["rana", "masterson"] as const).flatMap((model) => [
+      [model, 30, NaN] as const,
+      [model, NaN, 50] as const,
+    ]),
+  )("test_humidex_returns_nan_for_a_nan_input[%s-%s-%s]", (model, tdb, rh) => {
+    expect(humidex({ tdb: 30, rh: 60, model }).discomfort).toBe(
+      "Evident discomfort",
+    );
+    expect(() => humidex({ tdb, rh, model })).toThrow(RangeError);
   });
 });
 
@@ -105,12 +118,12 @@ describe("humidex (JS-only)", () => {
     expect(rounded.discomfort).toBe("Little or no discomfort");
   });
 
-  // As upstream's: dew_point_tmp takes log(0), and a NaN falls in no bin, so
-  // it takes upstream's default (deviation humidex-9).
-  test("masterson at rh 0 gives null and 'Heat stroke probable'", () => {
+  // As upstream's: dew_point_tmp takes log(0), and a NaN humidex gives a NaN
+  // discomfort (models/humidex.py:97), measured on 4.9.0 in the parity image.
+  test("masterson at rh 0 gives null and null", () => {
     const result = humidex({ tdb: 35, rh: 0, model: "masterson" });
     expect(result.humidex).toBe(null);
-    expect(result.discomfort).toBe("Heat stroke probable");
+    expect(result.discomfort).toBe(null);
     expect(humidex({ tdb: 35, rh: 0 }).humidex).toBe(29.4);
   });
 
@@ -119,6 +132,7 @@ describe("humidex (JS-only)", () => {
   test("the info holds discomfort's classifier", () => {
     expect(HUMIDEX_INFO.outputs.discomfort).toEqual({
       kind: "label",
+      nullable: true,
       unit: null,
       classifier: {
         edges: [30, 35, 40, 45, 54, 1000],
@@ -202,7 +216,7 @@ describe("humidex (JS-only)", () => {
   });
 
   // The tests above pin the label where the classifier gives none.
-  test("classifyFromBins of the returned humidex gives the returned discomfort, and no label only where humidex is null or above 1000", () => {
+  test("classifyFromBins of the returned humidex gives the returned discomfort, and no label only where discomfort is null or humidex above 1000", () => {
     const { classifier } = HUMIDEX_INFO.outputs.discomfort;
     const tdbs = [
       ...Array.from({ length: 33 }, (_, i) => -20 + 2.5 * i),
@@ -222,6 +236,9 @@ describe("humidex (JS-only)", () => {
             if (typeof label === "string") {
               expect(result.discomfort).toBe(label);
             } else {
+              expect(result.discomfort).toBe(
+                result.humidex === null ? null : "Heat stroke probable",
+              );
               expect(result.humidex === null || result.humidex > 1000).toBe(
                 true,
               );

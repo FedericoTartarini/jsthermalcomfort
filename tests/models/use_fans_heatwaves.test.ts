@@ -14,7 +14,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.use_fans_heatwaves,
 );
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_use_fans_heatwaves.py. Upstream's
+// Mirrors pythermalcomfort v4.9.0 tests/test_use_fans_heatwaves.py. Upstream's
 // arrays are called element-wise.
 describe("test_use_fans_heatwaves", () => {
   test.each(reference_table.data)(
@@ -26,6 +26,112 @@ describe("test_use_fans_heatwaves", () => {
       validateResult(result, outputs, tolerance, inputs);
     },
   );
+
+  const FLAGS = [
+    "heat_strain",
+    "heat_strain_blood_flow",
+    "heat_strain_w",
+    "heat_strain_sweating",
+  ] as const;
+  const OUTPUTS = Object.keys(
+    USE_FANS_HEATWAVES_INFO.outputs,
+  ) as (keyof typeof USE_FANS_HEATWAVES_INFO.outputs)[];
+
+  // A flag's 1.0 and 0.0 are true and false (docs/deviations/README.md, "flag").
+  test("test_use_fans_heatwaves_limit_inputs_false_scalar", () => {
+    const result = use_fans_heatwaves({
+      tdb: 35,
+      tr: 35,
+      v: 1.0,
+      rh: 50,
+      met: 1.2,
+      clo: 0.5,
+      limit_inputs: false,
+    });
+    expect(result.e_skin).toBe(63.0);
+    for (const name of FLAGS) expect(result[name]).toBe(false);
+  });
+
+  test("test_use_fans_heatwaves_limit_inputs_false_array", () => {
+    const result = [35, 45].map((t) =>
+      use_fans_heatwaves({
+        tdb: t,
+        tr: t,
+        v: 1.0,
+        rh: 50,
+        met: 1.2,
+        clo: 0.5,
+        limit_inputs: false,
+      }),
+    );
+    expect(result.map((r) => r.heat_strain)).toEqual([false, true]);
+    expect(result.map((r) => r.heat_strain_blood_flow)).toEqual([false, true]);
+    expect(result.map((r) => r.heat_strain_w)).toEqual([false, true]);
+    expect(result.map((r) => r.heat_strain_sweating)).toEqual([false, false]);
+    expect(result.map((r) => r.e_skin)).toEqual([63.0, 65.5]);
+  });
+
+  // Each case has one input outside the applicability limits, which are
+  // 20 < tdb, tr < 50, 0.1 < v < 4.5, 0.7 < met < 2 and 0 < clo < 1.
+  const OUT_OF_LIMITS = [
+    { tdb: 55, tr: 55, v: 1.0, met: 1.2, clo: 0.5 },
+    { tdb: 15, tr: 15, v: 0.2, met: 1.2, clo: 0.5 },
+    { tdb: 35, tr: 35, v: 0.05, met: 1.2, clo: 0.5 },
+    { tdb: 35, tr: 35, v: 6.0, met: 1.2, clo: 0.5 },
+    { tdb: 35, tr: 35, v: 1.0, met: 2.5, clo: 0.5 },
+    { tdb: 35, tr: 35, v: 1.0, met: 1.2, clo: 1.5 },
+  ];
+
+  // Upstream warns nothing with the gate off; the library returns the rows (deviation use_fans_heatwaves-3).
+  test.each(OUT_OF_LIMITS)(
+    "test_use_fans_heatwaves_limit_inputs_false_outside_limits[%o]",
+    (inputs) => {
+      const limited = use_fans_heatwaves({ rh: 50, ...inputs });
+      expect(limited.warnings.length).toBeGreaterThan(0);
+      expect(limited.e_skin).toBe(null);
+      expect(limited.heat_strain).toBe(null);
+
+      const result = use_fans_heatwaves({
+        rh: 50,
+        ...inputs,
+        limit_inputs: false,
+      });
+      for (const name of OUTPUTS) expect(result[name]).not.toBe(null);
+      expect(result.t_core).toBeGreaterThan(36.0);
+      expect(result.t_core).toBeLessThan(42.0);
+      expect(result.w).toBeGreaterThanOrEqual(0.0);
+      expect(result.w).toBeLessThanOrEqual(result.w_max ?? NaN);
+      expect(result.w_max).toBeLessThanOrEqual(1.0);
+      expect(result.e_skin).toBeGreaterThanOrEqual(0.0);
+      expect(result.m_bl).toBeGreaterThanOrEqual(0.0);
+      expect(result.m_bl).toBeLessThanOrEqual(80.0);
+    },
+  );
+
+  test("test_use_fans_heatwaves_limit_inputs_false_mixed_array", () => {
+    const inputs = [
+      { tdb: 35, tr: 35, v: 1.0 },
+      { tdb: 55, tr: 55, v: 1.0 },
+      { tdb: 15, tr: 15, v: 0.2 },
+      { tdb: 40, tr: 40, v: 0.5 },
+    ].map((point) => ({ ...point, rh: 50, met: 1.2, clo: 0.5 }));
+    const limited = inputs.map((point) => use_fans_heatwaves(point));
+    const unlimited = inputs.map((point) =>
+      use_fans_heatwaves({ ...point, limit_inputs: false }),
+    );
+    const inside = [true, false, false, true];
+    for (const name of OUTPUTS)
+      inside.forEach((within, i) => {
+        expect(unlimited[i]?.[name]).not.toBe(null);
+        expect(limited[i]?.[name]).toBe(within ? unlimited[i]?.[name] : null);
+      });
+    // At 55 °C the body gains heat and strain is flagged. At 15 °C there is none.
+    expect(unlimited.slice(1, 3).map((r) => r.heat_strain)).toEqual([
+      true,
+      false,
+    ]);
+    expect(unlimited[1]?.t_core).toBeGreaterThan(unlimited[0]?.t_core ?? NaN);
+  });
 });
 
 const valid = { tdb: 35, tr: 35, v: 1.0, rh: 50, met: 1.2, clo: 0.5 };
@@ -130,7 +236,7 @@ describe("use_fans_heatwaves (JS-only)", () => {
     });
   });
 
-  // Upstream returns NaN for all 16 outputs where the vapour pressure is not finite, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:248-278).
+  // Upstream returns NaN for all 16 outputs where the vapour pressure is not finite, measured on 4.8.1 in the parity image (models/two_nodes_gagge.py:267-297).
   test.each([true, false])(
     "a tdb of -238 gives null for every output, with limit_inputs %s",
     (limit_inputs) => {

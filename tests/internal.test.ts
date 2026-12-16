@@ -30,7 +30,7 @@ import {
   WORK_CAPACITY_HOTHAPS_INFO,
 } from "../src/models/index.ts";
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_internal.py, which tests
+// Mirrors pythermalcomfort v4.9.0 tests/test_internal.py, which tests
 // _internal directly, so it imports the kernels' own file (seam S2). A
 // UserWarning becomes a range row (deviation _shared-3), and a `match=` on its
 // text becomes assertions on the row's key, value and bound.
@@ -199,7 +199,7 @@ describe("test_internal", () => {
   });
 });
 
-// Mirrors the choice_field definition case of pythermalcomfort v4.8.1
+// Mirrors the choice_field definition case of pythermalcomfort v4.9.0
 // tests/test_choice_field.py, through parseInputs. Upstream's field built by
 // choice_field() is an INFO.inputs entry written as a literal here, so its
 // assertions on the field's default and metadata have no counterpart.
@@ -237,7 +237,7 @@ describe("_check_ashrae55_compliance (JS-only)", () => {
     return { values, warnings };
   };
 
-  // ashrae55.py:29-30, :36, :98-99, :105.
+  // ashrae55.py:32-33, :36, :98-99, :105.
   test("ASHRAE_55_LIMITS holds upstream's limits, keyed as its arguments, frozen", () => {
     expect(ASHRAE_55_LIMITS).toEqual({
       tdb: { min: 10.0, max: 40.0 },
@@ -333,7 +333,7 @@ describe("_check_ashrae55_compliance (JS-only)", () => {
     ).toMatchObject([{ key: "v_limited", value: 0.3, unit: "m/s" }]);
   });
 
-  // Upstream raises KeyError for met without clo (_internal/ashrae55.py:99),
+  // Upstream raises KeyError for met without clo (_internal/ashrae55.py:102),
   // and ValueError for airspeed_control=False without v (:39-43; measured on
   // 4.8.0), so the type rejects both calls.
   test("the type requires what upstream reads unguarded", () => {
@@ -701,7 +701,7 @@ describe("parseInputs, numeric with a false default (JS-only)", () => {
 });
 
 // An instance of a class, as sports_heat_stress_risk's sport is
-// (classes_input.py:1262-1265).
+// (classes_input.py:1267-1270).
 describe("parseInputs, instance (JS-only)", () => {
   class Values {
     readonly clo: number;

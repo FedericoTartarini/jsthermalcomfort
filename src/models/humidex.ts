@@ -39,6 +39,7 @@ export const HUMIDEX_INFO = deepFreeze({
     humidex: { kind: "numeric", nullable: true, unit: "°C" },
     discomfort: {
       kind: "label",
+      nullable: true,
       unit: null,
       classifier: STRESS_CATEGORIES,
     },
@@ -133,10 +134,12 @@ export function humidex(inputs: HumidexInputs): Humidex {
     hi = round(hi, 1);
   }
 
-  // The masks are the info's classifier, and full_like's string the default (deviation humidex-9).
+  // The masks are the info's classifier, NaN included, and full_like's string the default (deviation humidex-9).
   const category = _mapping(hi, HUMIDEX_INFO.outputs.discomfort.classifier);
   const stress_category =
-    typeof category === "string" ? category : "Heat stroke probable";
+    typeof category === "string" || Number.isNaN(hi)
+      ? category
+      : "Heat stroke probable";
 
   return buildOutputs(
     HUMIDEX_INFO,

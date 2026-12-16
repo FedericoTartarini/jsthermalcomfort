@@ -29,7 +29,7 @@ function expect_valid_risk(result: ReturnType<typeof sports_heat_stress_risk>) {
   expect(result.risk_level_interpolated).toBeLessThanOrEqual(4.9);
 }
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_sports_heat_stress_risk.py.
+// Mirrors pythermalcomfort v4.9.0 tests/test_sports_heat_stress_risk.py.
 describe("test_sports_heat_stress_risk", () => {
   test.each([
     // Moderate temperature
@@ -816,16 +816,50 @@ describe("test_sports_heat_stress_risk", () => {
     ).toBe(true);
   });
 
-  // Deviation _shared-7.
-  test("test_sports_heat_stress_risk_inf_values", () => {
-    for (const [tdb, sport] of [
-      [Infinity, Sports.RUNNING],
-      [-Infinity, Sports.WALKING],
-    ] as const)
+  const _SPORTS_OUTPUTS = [
+    "risk_level_interpolated",
+    "t_medium",
+    "t_high",
+    "t_extreme",
+    "recommendation",
+  ] as const;
+  const _VALID_POINT = { tdb: 30.5, tr: 30.5, rh: 28.9, vr: 4.38 };
+
+  // Deviation _shared-7: the parse throws RangeError for a NaN or infinite input.
+  test.each([
+    ...["tdb", "tr", "rh", "vr"].map((name) => [name, NaN] as const),
+    ["tdb", Infinity] as const,
+    ["tdb", -Infinity] as const,
+    ["tr", Infinity] as const,
+    ["tr", -Infinity] as const,
+    ["vr", Infinity] as const,
+  ])(
+    "test_sports_heat_stress_risk_returns_nan_for_non_finite_input[%s-%s]",
+    (name, bad) => {
       expect(() =>
-        sports_heat_stress_risk({ tdb, tr: 30, rh: 50, vr: 0.5, sport }),
+        sports_heat_stress_risk({
+          ..._VALID_POINT,
+          [name]: bad,
+          sport: Sports.WALKING,
+        }),
       ).toThrow(RangeError);
-  });
+    },
+  );
+
+  // The array is its elements: the NaN one throws (deviation _shared-7).
+  test.each(["tdb", "tr", "rh", "vr"])(
+    "test_sports_heat_stress_risk_nan_in_array_keeps_valid_points[%s]",
+    (name) => {
+      const run = (point: typeof _VALID_POINT) =>
+        sports_heat_stress_risk({ ...point, sport: Sports.WALKING });
+      const expected = run(_VALID_POINT);
+
+      expect(() => run({ ..._VALID_POINT, [name]: NaN })).toThrow(RangeError);
+      const result = run(_VALID_POINT);
+      for (const output of _SPORTS_OUTPUTS)
+        expect(result[output]).toBe(expected[output]);
+    },
+  );
 
   test("test_sports_heat_stress_risk_stress_gradient", () => {
     const temps = [20, 25, 30, 35, 40, 45];
@@ -962,7 +996,6 @@ describe("test_sports_heat_stress_risk", () => {
     },
   );
 
-  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569).
   test("test_round_output_default_preserves_behaviour", () => {
     const kwargs = { tdb: 35, tr: 35, rh: 40, vr: 2.0, sport: Sports.RUNNING };
     for (const result of [
@@ -976,7 +1009,7 @@ describe("test_sports_heat_stress_risk", () => {
     }
   });
 
-  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569); its list call is one scalar call per element (ADR 0022).
+  // The list call is one scalar call per element (ADR 0022).
   test("test_round_output_false_with_array", () => {
     const kwargs = {
       tr: 35,
@@ -1000,7 +1033,6 @@ describe("test_sports_heat_stress_risk", () => {
     }
   });
 
-  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569).
   test("test_round_output_false_returns_unrounded", () => {
     const kwargs = { tr: 35, rh: 70, vr: 2.0, sport: Sports.RUNNING };
     const rounded = sports_heat_stress_risk({ tdb: 35, ...kwargs });
@@ -1039,7 +1071,6 @@ describe("test_sports_heat_stress_risk", () => {
     expect(hot.risk_level_interpolated).toBe(4.9);
   });
 
-  // Mirrors pythermalcomfort e12ab36 (the merge of pull request 569).
   test("test_round_output_invalid_type_raises", () => {
     expect(() =>
       sports_heat_stress_risk({
@@ -1051,6 +1082,35 @@ describe("test_sports_heat_stress_risk", () => {
         round_output: "yes",
       } as unknown as Inputs),
     ).toThrow(TypeError);
+  });
+
+  test("test_phs_scalar_equal_clothing_and_radiant_temperatures", () => {
+    const result = _phs_scalar(
+      42.250970966305076,
+      39.107154846191406,
+      28.9486083984375,
+      4.38,
+      Sports.WALKING,
+    );
+    expect(result.every(Number.isFinite)).toBe(true);
+  });
+
+  test("test_sports_heat_stress_risk_equal_clothing_and_radiant_temperatures", () => {
+    const result = sports_heat_stress_risk({
+      tdb: 30.507156372070312,
+      tr: 39.107154846191406,
+      rh: 28.9486083984375,
+      vr: 4.38,
+      sport: Sports.WALKING,
+    });
+    expect(
+      [
+        result.t_medium,
+        result.t_high,
+        result.t_extreme,
+        result.risk_level_interpolated,
+      ].every(Number.isFinite),
+    ).toBe(true);
   });
 });
 
@@ -1160,6 +1220,39 @@ describe("sports_heat_stress_risk (JS-only)", () => {
       expect(construct_sport(...args)).toThrow(new RangeError(message));
   });
 
+  // Deviation sports_heat_stress_risk-17.
+  test("_SportsValues throws a RangeError for NaN and ±Infinity", () => {
+    for (const bad of [NaN, Infinity, -Infinity])
+      for (const [args, name] of [
+        [[bad, 5, 0.5, 60], "clo"],
+        [[0.5, bad, 0.5, 60], "met"],
+        [[0.5, 5, bad, 60], "vr"],
+      ] as const)
+        expect(construct_sport(...args)).toThrow(
+          new RangeError(`${name} must be a finite number.`),
+        );
+  });
+
+  // The PHS kernel returns NaN here, where 4.8.1 raised or did not return; both
+  // solvers then fall back, measured on 4.9.0 in the parity image.
+  test("a tr at which the kernel gives NaN falls back to the maximum thresholds", () => {
+    const result = sports_heat_stress_risk({
+      tdb: 30,
+      tr: 1e300,
+      rh: 50,
+      vr: 1.0,
+      sport: Sports.SOCCER,
+    });
+    expect(result.warnings).toHaveLength(2);
+    expect(result).toMatchObject({
+      risk_level_interpolated: 1.6,
+      t_medium: 34.5,
+      t_high: 39,
+      t_extreme: 43.5,
+      recommendation: "Increase hydration & modify clothing",
+    });
+  });
+
   // Deviation sports_heat_stress_risk-8.
   test("Sports and its entries are frozen, and a _SportsValues a caller builds is not", () => {
     expect(Object.isFrozen(Sports)).toBe(true);
@@ -1171,12 +1264,12 @@ describe("sports_heat_stress_risk (JS-only)", () => {
     expect(from_root).toBe(sports_heat_stress_risk);
   });
 
-  // Deviation sports_heat_stress_risk-1: the model's code names no Models member, compliance check or standard's reference key (models/sports_heat_stress_risk.py:42, :181-183).
+  // Deviation sports_heat_stress_risk-1: the model's code names no Models member, compliance check or standard's reference key (models/sports_heat_stress_risk.py:42, :182-184).
   test("INFO.standards is empty", () => {
     expect(SPORTS_HEAT_STRESS_RISK_INFO.standards).toEqual([]);
   });
 
-  // Deviation sports_heat_stress_risk-1: the thresholds of _get_recommendation's chain (models/sports_heat_stress_risk.py:455-462), closed by 5.0.
+  // Deviation sports_heat_stress_risk-1: the thresholds of _get_recommendation's chain (models/sports_heat_stress_risk.py:497-504), closed by 5.0.
   test("recommendation's classifier holds _get_recommendation's edges, labels and right", () => {
     expect(SPORTS_HEAT_STRESS_RISK_INFO.outputs.recommendation).toEqual({
       kind: "label",

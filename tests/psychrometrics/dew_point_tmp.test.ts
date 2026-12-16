@@ -3,7 +3,7 @@ import { dew_point_tmp } from "../../src/psychrometrics/index.ts";
 import { dew_point_tmp as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors the dew_point_tmp cases of pythermalcomfort v4.8.1
+// Mirrors the dew_point_tmp cases of pythermalcomfort v4.9.0
 // tests/test_psychrometrics.py. Upstream's arrays are called element-wise.
 describe("test_psychrometrics", () => {
   test("test_t_dp", () => {
@@ -63,7 +63,7 @@ describe("test_psychrometrics", () => {
   });
 });
 
-// Mirrors the dew_point_tmp row of pythermalcomfort v4.8.1
+// Mirrors the dew_point_tmp row of pythermalcomfort v4.9.0
 // tests/test_utilities.py, with np.testing.assert_allclose's tolerance (rtol
 // 1e-7, atol 1e-8), without upstream's DeprecationWarning from an old import
 // path the library does not serve (deviation _shared-188).

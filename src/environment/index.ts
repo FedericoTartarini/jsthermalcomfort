@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 // `kind` keeps the export order below, whose functions follow the page
-// order of pythermalcomfort v4.8.1's `docs/documentation/environment.rst`.
+// order of pythermalcomfort v4.9.0's `docs/documentation/environment.rst`.
 import { f_svv } from "./f_svv.ts";
 import { mean_radiant_tmp } from "./mean_radiant_tmp.ts";
 import { operative_tmp } from "./operative_tmp.ts";

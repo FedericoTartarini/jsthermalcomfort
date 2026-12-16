@@ -22,7 +22,7 @@ const allclose = (actual: readonly number[], expected: readonly number[]) =>
   actual.length === expected.length &&
   actual.every((x, i) => approx(x, expected[i] ?? NaN, { rel: 1e-6, abs: 0 }));
 
-// Mirrors pythermalcomfort v4.8.1
+// Mirrors pythermalcomfort v4.9.0
 // tests/data_driven/test_ridge_regression_body_temperature_predictor.py.
 describe("test_ridge_regression_body_temperature_predictor", () => {
   // The private functions through the model's own file (S2), as upstream
@@ -65,6 +65,27 @@ describe("test_ridge_regression_body_temperature_predictor", () => {
     expect(approx(result.t_re.at(-1) ?? NaN, 38.15, { abs: 1e-2 })).toBe(true);
     expect(approx(result.t_sk.at(-1) ?? NaN, 37.02, { abs: 1e-2 })).toBe(true);
   });
+
+  // The array case, tdb [35, 40], is its elements.
+  test.each([[35], [40]])(
+    "test_ridge_regression_duration_one_keeps_time_axis: tdb %s",
+    (tdb) => {
+      const inputs = {
+        sex: "male" as const,
+        age: 70,
+        height: 1.8,
+        weight: 75,
+        rh: 60,
+      };
+      const result = call({ tdb, duration: 1, ...inputs });
+      const longer = call({ tdb, duration: 2, ...inputs });
+
+      expect(result.t_re).toHaveLength(1);
+      expect(result.t_sk).toHaveLength(1);
+      expect(result.t_re).toEqual(longer.t_re.slice(0, 1));
+      expect(result.t_sk).toEqual(longer.t_sk.slice(0, 1));
+    },
+  );
 
   // Upstream's list case, run element-wise (deviation _shared-5).
   test.each([
@@ -240,7 +261,7 @@ const base = {
 };
 const sex_message = "sex must be one of ['male', 'female']";
 
-// Mirrors the sex cases of pythermalcomfort v4.8.1 tests/test_choice_field.py
+// Mirrors the sex cases of pythermalcomfort v4.9.0 tests/test_choice_field.py
 // through the model, whose inputs class receives sex
 // (models/ridge_regression_predict_t_re_t_sk.py:330-331).
 describe("test_choice_field", () => {
@@ -349,7 +370,6 @@ describe("ridge_regression_predict_t_re_t_sk (JS-only)", () => {
     );
   });
 
-  // Deviation ridge_regression_predict_t_re_t_sk-7.
   test("duration 1 gives series of length 1, with upstream's values", () => {
     const result = call({ ...valid, duration: 1, round_output: false });
     exact(result.t_re, [37.15744500097326]);

@@ -7,7 +7,7 @@ import {
 import { brentq } from "../_internal/brentq.ts";
 import type { ClassifierBins } from "../_internal/classifierBins.ts";
 import { parseInputs } from "../_internal/define.ts";
-import { notOfType } from "../_internal/errors.ts";
+import { notFiniteNumber, notOfType } from "../_internal/errors.ts";
 import { floatRepr } from "../_internal/floatRepr.ts";
 import { buildOutputs, deepFreeze } from "../_internal/modelInfo.ts";
 import type {
@@ -65,6 +65,9 @@ export class _SportsValues {
     if (typeof this.vr !== "number") throw notOfType("vr", "a number");
     if (!Number.isInteger(this.duration))
       throw notOfType("duration", "an integer");
+    if (!Number.isFinite(this.clo)) throw notFiniteNumber("clo", RangeError);
+    if (!Number.isFinite(this.met)) throw notFiniteNumber("met", RangeError);
+    if (!Number.isFinite(this.vr)) throw notFiniteNumber("vr", RangeError);
 
     if (this.clo <= 0) {
       const msg = `clo must be a positive number > 0, got ${this.clo}`;

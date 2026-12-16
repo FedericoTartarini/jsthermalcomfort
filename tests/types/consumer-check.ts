@@ -105,7 +105,6 @@ import {
   ADAPTIVE_EN_INFO,
   ANKLE_DRAFT_INFO,
   AT_INFO,
-  CLO_INDIVIDUAL_GARMENT_GROUPS,
   CLO_TOUT_INFO,
   COOLING_EFFECT_INFO,
   DISCOMFORT_INDEX_INFO,
@@ -155,6 +154,7 @@ import {
   ankle_draft,
   at,
   classifyFromBins,
+  clo_individual_garment_groups,
   clo_individual_garments,
   clo_tout,
   clo_typical_ensembles,
@@ -770,11 +770,13 @@ clo_typical_ensembles["Typical winter indoor clothing"] = 1.1;
 // the groups are frozen, so a write to their garments is a type error. The
 // table is typed Record<string, number>, so its keys type as string: that each
 // garment is a real key is held by tests/utilities/reference_tables.test.ts.
-const garment_clo: number[] = CLO_INDIVIDUAL_GARMENT_GROUPS.flatMap(
-  ({ garments }) => garments.map((garment) => clo_individual_garments[garment]),
+const garment_clo: number[] = Object.values(
+  clo_individual_garment_groups,
+).flatMap((garments) =>
+  garments.map((garment) => clo_individual_garments[garment]),
 );
 // @ts-expect-error a group's garments are readonly.
-CLO_INDIVIDUAL_GARMENT_GROUPS[0].garments.push("Bra"); // eslint-disable-line @typescript-eslint/no-unsafe-call -- the call the compiler rejects
+clo_individual_garment_groups.Underwear.push("Bra"); // eslint-disable-line @typescript-eslint/no-unsafe-call -- the call the compiler rejects
 
 // A subpath export is the root's export, so their types are interchangeable.
 const sameUtci: typeof utci = utciFromModels;
@@ -863,6 +865,8 @@ set_result.set = 1;
 set_tmp({ ...set_inputs, position: "lying" });
 // @ts-expect-error set_tmp takes no units.
 set_tmp({ ...set_inputs, units: "SI" });
+// @ts-expect-error set_tmp takes no limit_inputs, which upstream deprecates.
+set_tmp({ ...set_inputs, limit_inputs: false });
 
 // use_fans_heatwaves takes position as two_nodes_gagge does, and returns the
 // heat strain flags as true, false or null.
@@ -944,7 +948,7 @@ adaptive_en({ ...en_inputs, standard: "16798-1-2019" });
 const humidex_inputs: HumidexInputs = { tdb: 25, rh: 50, model: "masterson" };
 const humidex_result: Humidex = humidex(humidex_inputs);
 const humidex_value: number | null = humidex_result.humidex;
-const humidex_discomfort: string = humidex_result.discomfort;
+const humidex_discomfort: string | null = humidex_result.discomfort;
 // @ts-expect-error the result is readonly.
 humidex_result.humidex = 1;
 // @ts-expect-error model is 'rana' or 'masterson'.

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  CLO_INDIVIDUAL_GARMENT_GROUPS,
+  clo_individual_garment_groups,
   clo_individual_garments,
   clo_typical_ensembles,
   DefaultSkinTemperature,
@@ -10,13 +10,13 @@ import {
 
 // JS-only: upstream has no test of `met_typical_tasks`, `clo_typical_ensembles`,
 // `clo_individual_garments`, `f_r_garments` or `DefaultSkinTemperature`. The
-// expected entries are copied from pythermalcomfort v4.8.1
-// `utilities.py:160-307`, in its order.
+// expected entries are copied from pythermalcomfort v4.9.0
+// `utilities.py:160-395`, in its order.
 
 // An ES module is strict-mode code, so a write to a frozen table throws.
 function expectFrozen(table: object) {
   expect(Object.isFrozen(table)).toBe(true);
-  const writable = table as Record<string, number>;
+  const writable = table as Record<string, unknown>;
   const [key] = Object.keys(table);
   expect(() => {
     writable.Sleeping = 0;
@@ -151,6 +151,11 @@ describe("clo_individual_garments", () => {
       ["Single-breasted coat (thick)", 0.44],
       ["Double-breasted coat (thin)", 0.42],
       ["Double-breasted coat (thick)", 0.48],
+      ["Sweater vest (thin)", 0.13],
+      ["Sweater vest (thick)", 0.22],
+      ["Sandals/thongs", 0.02],
+      ["Net chair", 0.0],
+      ["Wooden side arm chair", 0.0],
     ]);
   });
 
@@ -210,10 +215,10 @@ describe("DefaultSkinTemperature", () => {
   });
 });
 
-// deviation _shared-153
-describe("CLO_INDIVIDUAL_GARMENT_GROUPS", () => {
-  test("lists the garment table's eight headings in order, then the chairs", () => {
-    expect(CLO_INDIVIDUAL_GARMENT_GROUPS.map(({ group }) => group)).toEqual([
+// Mirrors the garment tests of pythermalcomfort v4.9.0 tests/test_utilities.py.
+describe("test_utilities", () => {
+  test("test_garment_groups_cover_every_item_once", () => {
+    expect(Object.keys(clo_individual_garment_groups)).toEqual([
       "Underwear",
       "Footwear",
       "Shirts and Blouses",
@@ -224,41 +229,56 @@ describe("CLO_INDIVIDUAL_GARMENT_GROUPS", () => {
       "Sleepwear and Robes",
       "Chairs",
     ]);
+    const garments = Object.values(clo_individual_garment_groups).flat();
+    expect(garments).toHaveLength(new Set(garments).size);
+    expect(new Set(garments)).toEqual(
+      new Set(Object.keys(clo_individual_garments)),
+    );
   });
 
-  const listed = CLO_INDIVIDUAL_GARMENT_GROUPS.flatMap(
-    ({ garments }) => garments,
-  );
-
-  test("places every key of clo_individual_garments in exactly one group", () => {
-    for (const key of Object.keys(clo_individual_garments)) {
-      expect([key, listed.filter((g) => g === key).length]).toEqual([key, 1]);
-    }
+  test("test_missing_garment_and_chair_insulation", () => {
+    const values = clo_individual_garments;
+    expect(values["Sweater vest (thin)"]).toBe(0.13);
+    expect(values["Sweater vest (thick)"]).toBe(0.22);
+    expect(values["Sandals/thongs"]).toBe(0.02);
+    expect(values["Net chair"]).toBe(0.0);
+    expect(values["Wooden side arm chair"]).toBe(0.0);
+    expect(values["Sleeveless vest (thin)"]).toBe(0.1);
+    expect(values["Sleeveless vest (thick)"]).toBe(0.17);
+    expect(values["Shoes or sandals"]).toBe(0.02);
   });
 
-  test("lists only keys of clo_individual_garments", () => {
-    for (const garment of listed) {
-      expect(Object.hasOwn(clo_individual_garments, garment)).toBe(true);
-    }
+  test("test_garment_groups_disambiguate_legacy_descriptions", () => {
+    const groups = clo_individual_garment_groups;
+    const values = clo_individual_garments;
+    expect(groups.Sweaters).toContain("Long sleeve shirt (thin)");
+    expect(groups.Sweaters).toContain("Long sleeve shirt (thick)");
+    expect(values["Long sleeve shirt (thin)"]).toBe(0.25);
+    expect(values["Long sleeve shirt (thick)"]).toBe(0.36);
+    const dresses = groups["Dress and Skirts"];
+    expect(dresses).toContain("Sleeveless, scoop-neck shirt (thin)");
+    expect(dresses).toContain("Sleeveless, scoop-neck shirt (thick)");
+    expect(values["Sleeveless, scoop-neck shirt (thin)"]).toBe(0.23);
+    expect(values["Sleeveless, scoop-neck shirt (thick)"]).toBe(0.27);
+  });
+});
+
+// deviation _shared-156
+describe("clo_individual_garment_groups", () => {
+  test("lists a group's garments in upstream's order", () => {
+    expect(clo_individual_garment_groups.Chairs).toEqual([
+      "Net chair",
+      "Metal chair",
+      "Wooden side arm chair",
+      "Wooden stool",
+      "Standard office chair",
+      "Executive chair",
+    ]);
   });
 
-  test("ends with the four chairs, in the chair table's order", () => {
-    expect(CLO_INDIVIDUAL_GARMENT_GROUPS.at(-1)).toEqual({
-      group: "Chairs",
-      garments: [
-        "Metal chair",
-        "Wooden stool",
-        "Standard office chair",
-        "Executive chair",
-      ],
-    });
-  });
-
-  test("is frozen, each group and its garments too", () => {
-    expect(Object.isFrozen(CLO_INDIVIDUAL_GARMENT_GROUPS)).toBe(true);
-    for (const entry of CLO_INDIVIDUAL_GARMENT_GROUPS) {
-      expect(Object.isFrozen(entry)).toBe(true);
-      expect(Object.isFrozen(entry.garments)).toBe(true);
-    }
+  test("is frozen, each group's garments too", () => {
+    expectFrozen(clo_individual_garment_groups);
+    for (const garments of Object.values(clo_individual_garment_groups))
+      expect(Object.isFrozen(garments)).toBe(true);
   });
 });

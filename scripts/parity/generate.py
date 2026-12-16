@@ -74,10 +74,10 @@ def _across(rng, p, bounds, width, draw):
     return draw
 
 
-# The tdb bounds of two_nodes_gagge's guard (models/two_nodes_gagge.py:248-278):
-# between them rh * p_sat_torr(tdb) / 100 (:131) is not finite and the kernel
+# The tdb bounds of two_nodes_gagge's guard (models/two_nodes_gagge.py:267-297):
+# between them rh * p_sat_torr(tdb) / 100 (:150) is not finite and the kernel
 # returns NaN for every output, and below the lower one its clothing-temperature
-# loop can raise StopIteration (:386), as at -241 °C. The lower bound moves with rh, from
+# loop can raise StopIteration (:405), as at -241 °C. The lower bound moves with rh, from
 # -240.831 °C at rh 1 to -240.871 at rh 105; the upper one is -235 °C, where the
 # vapour pressure is 0 (measured on 4.8.1 in the parity image).
 GUARD_TDB_BOUNDS = [-240.85, -235.0]
@@ -322,7 +322,7 @@ def _ireq(rng):
     # 1.2 m/s; models/ireq.py:413-425), so NaN positions are compared too, and
     # clo reaches 0 at mild tdb, where ireq and icl turn negative and are
     # masked (models/ireq.py:172). Each input bounded by IREQInputs' checks
-    # (classes_input.py:1361-1374) is drawn a little past its bound now and
+    # (classes_input.py:1366-1379) is drawn a little past its bound now and
     # then, where upstream raises, and tdb is -235 °C, a zero divisor at which
     # the kernel raises ZeroDivisionError (deviation ireq-6).
     return {
@@ -414,20 +414,25 @@ def _phs(rng):
     # number of minutes, a tenth of the time with a fraction, which numba's
     # range truncates. A tenth of the time, each keyword argument upstream
     # checks is drawn across its bound, where it raises
-    # (models/phs.py:287-310): sweat_rate_watt and evap_load_wm2_min across 0,
+    # (models/phs.py:288-320): sweat_rate_watt and evap_load_wm2_min across 0,
     # t_sk_t_cr_wg across 0 or 1, acclimatized across 0 or 100 (which int()
-    # truncates first), drink between -0.5 and 1.5, weight across 0 or 1000.
-    # i_mst, height and clo stay clear of the zero divisors at which numba's
-    # prange drops ZeroDivisionError and upstream returns uninitialised memory
-    # (deviation phs-6).
-    tdb = _value(rng, 10.0, 55.0)
+    # truncates first), drink between -0.5 and 1.5, weight across 0 or 1000,
+    # height and i_mst across 0; met is, one case in twenty-five. Now and then
+    # tdb is near -237.35 °C, where the 2023 edition's p_a overflows to inf
+    # below -237.3 °C, or weight is 1e-300, where a temperature loop does not
+    # converge, and the kernel returns NaN for every output
+    # (models/phs.py:574-597, :783-784). clo is 0 one case in twenty, where the
+    # clothing temperature is the skin's (:772-773), and is never below 0,
+    # where the kernel can still divide by zero and numba's prange drops the
+    # ZeroDivisionError (deviation phs-6).
+    tdb = _across(rng, 0.03, [-237.35], 0.2, _value(rng, 10.0, 55.0))
     case = {
         "tdb": tdb,
         "tr": _value(rng, tdb - 10.0, tdb + 70.0),
         "v": _value(rng, 0.0, 3.5),
         "rh": _value(rng, 0.0, 100.0),
-        "met": _value(rng, 0.8, 8.5),
-        "clo": _value(rng, 0.06, 1.2),
+        "met": _across(rng, 0.04, [0.0], 0.5, _value(rng, 0.8, 8.5)),
+        "clo": 0.0 if rng.random() < 0.05 else _value(rng, 0.06, 1.2),
         "posture": str(rng.choice(["standing", "sitting", "crouching"])),
         "wme": _value(rng, 0.0, 1.0) if rng.random() < 0.3 else 0.0,
         "round_output": bool(rng.random() < 0.5),
@@ -438,11 +443,15 @@ def _phs(rng):
     if rng.random() < 0.1:
         duration += float(rng.uniform(0.0, 1.0))
     optional = {
-        "i_mst": lambda: _value(rng, 0.1, 0.9),
+        "i_mst": lambda: _across(rng, 0.1, [0.0], 0.1, _value(rng, 0.1, 0.9)),
         "a_p": lambda: _value(rng, 0.0, 1.0),
         "drink": lambda: _across(rng, 0.1, [0.5], 1.0, float(rng.choice([0.0, 1.0]))),
-        "weight": lambda: _across(rng, 0.1, [0.0, 1000.0], 5.0, _value(rng, 40.0, 130.0)),
-        "height": lambda: _value(rng, 1.4, 2.1),
+        "weight": lambda: (
+            1e-300
+            if rng.random() < 0.05
+            else _across(rng, 0.1, [0.0, 1000.0], 5.0, _value(rng, 40.0, 130.0))
+        ),
+        "height": lambda: _across(rng, 0.1, [0.0], 0.5, _value(rng, 1.4, 2.1)),
         "walk_sp": lambda: _value(rng, 0.0, 2.0),
         "theta": lambda: _value(rng, 0.0, 180.0),
         "acclimatized": lambda: _across(
@@ -596,9 +605,8 @@ def _ridge_regression_predict_t_re_t_sk(rng):
     # (classes_input.py:846-910), where upstream raises: rh past [0, 100],
     # age, height and weight near 0, and duration -1 or 0. sex comes in either
     # case, as upstream lower-cases it. duration is an int, as upstream
-    # requires, otherwise from 2: at 1 a scalar call returns a 0-d array
-    # (deviation ridge_regression_predict_t_re_t_sk-7). Half the cases give
-    # t_re and t_sk, which skip the baseline simulation.
+    # requires, otherwise from 1. Half the cases give t_re and t_sk, which skip
+    # the baseline simulation.
     inputs = {
         "sex": str(rng.choice(["male", "female", "Male", "FEMALE"])),
         "age": _across(rng, 0.03, [0.0], 5.0, _value(rng, 50.0, 110.0)),
@@ -606,7 +614,7 @@ def _ridge_regression_predict_t_re_t_sk(rng):
         "weight": _across(rng, 0.03, [0.0], 10.0, _value(rng, 30.0, 150.0)),
         "tdb": _value(rng, -5.0, 65.0),
         "rh": _rh(rng),
-        "duration": int(rng.integers(-1, 1)) if rng.random() < 0.03 else int(rng.integers(2, 61)),
+        "duration": int(rng.integers(-1, 1)) if rng.random() < 0.03 else int(rng.integers(1, 61)),
         "limit_inputs": bool(rng.random() < 0.5),
         "round_output": bool(rng.random() < 0.5),
     }
@@ -617,11 +625,12 @@ def _ridge_regression_predict_t_re_t_sk(rng):
 
 
 def _set_tmp(rng):
-    # The ranges reach past ASHRAE 55's limits (tdb and tr 10-40 °C, v 0-2
-    # m/s, met 1-4 met, clo 0-1.5 clo), so NaN positions and every check's
-    # warning are compared too, and reach the hot, radiant, windy cases where
-    # the library's SET once drifted from upstream's by up to 6.4 °C
-    # (tdb 42-49 °C, tr 57-66 °C; docs/deviations/set_tmp.md, Notes).
+    # Upstream checks no range. The ranges reach past the ASHRAE 55 ranges it
+    # masked up to 4.8.1 (tdb and tr 10-40 °C, v 0-2 m/s, met 1-4 met, clo
+    # 0-1.5 clo), and reach the hot, radiant, windy cases where the library's
+    # SET once drifted from upstream's by up to 6.4 °C (tdb 42-49 °C, tr
+    # 57-66 °C; docs/deviations/set_tmp.md, Notes). limit_inputs, deprecated
+    # and without effect upstream, is left out (deviation set_tmp-9).
     # position comes in any case, as two_nodes_gagge's check accepts.
     # calculate_ce takes the SET path, which ignores position. Now and then tdb
     # is near one of GUARD_TDB_BOUNDS.
@@ -646,7 +655,6 @@ def _set_tmp(rng):
                 ]
             )
         ),
-        "limit_inputs": bool(rng.random() < 0.5),
         "round_output": bool(rng.random() < 0.5),
         "calculate_ce": bool(rng.random() < 0.3),
     }
@@ -687,7 +695,7 @@ def _sports_heat_stress_risk(rng):
     # cold and hot surroundings where both brentq brackets of a threshold fail,
     # which warns and falls back to its maximum; vr reaches below every
     # sport's minimum, which upstream raises it to. rh reaches past [0, 100]
-    # and vr below 0, where upstream raises (classes_input.py:1284-1289).
+    # and vr below 0, where upstream raises (classes_input.py:1289-1294).
     tdb = _value(rng, 15.0, 55.0)
     return {
         "tdb": tdb,
@@ -695,6 +703,7 @@ def _sports_heat_stress_risk(rng):
         "rh": _rh(rng),
         "vr": _across(rng, 0.05, [0.0], 0.5, _value(rng, 0.0, 4.0)),
         "sport": str(rng.choice(_SPORTS)),
+        "round_output": bool(rng.random() < 0.5),
     }
 
 

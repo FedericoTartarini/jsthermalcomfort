@@ -1021,7 +1021,7 @@ const MODELS: readonly ParityModel[] = [
 ];
 
 // Models whose values 4.9.0 changes, each aligned by a later commit (ticket 60).
-const ALIGNED_LATER: readonly string[] = ["humidex", "phs", "set_tmp"];
+const ALIGNED_LATER: readonly string[] = ["humidex", "set_tmp"];
 
 describe("parity with pythermalcomfort", () => {
   const check = (model: ParityModel) => {

@@ -16,7 +16,7 @@ const weight = 75;
 const height = 1.8;
 const a_dubois = 0.202 * weight ** 0.425 * height ** 0.725;
 
-// Mirrors pythermalcomfort v4.8.1 tests/test_phs.py. A `pytest.raises(ValueError)`
+// Mirrors pythermalcomfort v4.9.0 tests/test_phs.py. A `pytest.raises(ValueError)`
 // becomes a throw of the class the library maps that case to, a RangeError.
 describe("test_phs", () => {
   test.each(reference_table.data)("test_phs: fixture case %#", (entry) => {
@@ -268,6 +268,119 @@ describe("test_phs", () => {
     expect(result_2023.t_sk).toBeGreaterThan(30);
     expect(result_2004.t_sk).toBeLessThan(result_2023.t_sk ?? NaN);
   });
+
+  const PHS_OUTPUTS = [
+    "t_re",
+    "t_sk",
+    "t_cr",
+    "t_cr_eq",
+    "t_sk_t_cr_wg",
+    "d_lim_loss_50",
+    "d_lim_loss_95",
+    "d_lim_t_re",
+    "sweat_rate_watt",
+    "sweat_loss_g",
+    "evap_load_wm2_min",
+  ] as const;
+  const PHS_BASE = {
+    tdb: 40,
+    tr: 40,
+    rh: 33.85,
+    v: 0.3,
+    met: 2.5,
+    clo: 0.5,
+    posture: "standing" as const,
+  };
+  const models = ["7933-2004", "7933-2023"] as const;
+
+  // Deviation _shared-7: the parse throws RangeError for a NaN or infinite input.
+  test.each(
+    models.flatMap((model) => [
+      ...[
+        "tdb",
+        "tr",
+        "v",
+        "rh",
+        "met",
+        "clo",
+        "wme",
+        "t_sk",
+        "t_cr",
+        "t_re",
+        "t_cr_eq",
+        "sweat_rate_watt",
+        "evap_load_wm2_min",
+      ].flatMap((name) =>
+        [NaN, Infinity].map((bad) => [model, name, bad] as const),
+      ),
+      [model, "t_sk_t_cr_wg", NaN] as const,
+    ]),
+  )(
+    "test_phs_returns_nan_for_non_finite_point_inputs[%s-%s-%s]",
+    (standard, name, bad) => {
+      expect(() =>
+        phs({
+          ...PHS_BASE,
+          [name]: bad,
+          standard,
+          limit_inputs: false,
+          round_output: false,
+        }),
+      ).toThrow(RangeError);
+    },
+  );
+
+  // Deviation _shared-7.
+  test.each(["weight", "height", "i_mst", "a_p", "walk_sp", "theta", "f_r"])(
+    "test_phs_returns_nan_for_non_finite_scalar_inputs[%s]",
+    (name) => {
+      expect(() => phs({ ...PHS_BASE, [name]: NaN })).toThrow(RangeError);
+    },
+  );
+
+  test("test_phs_returns_nan_when_the_temperature_loop_does_not_converge", () => {
+    const result = phs({ ...PHS_BASE, weight: 1e-300, limit_inputs: false });
+    expect(result.t_re).toBe(null);
+  });
+
+  // The array case, met [2.5, -1], is its element -1.
+  test.each([
+    ...["height", "i_mst", "met"].flatMap((name) =>
+      [0, -1].map((value) => [name, value] as const),
+    ),
+    ["met", -1000] as const,
+  ])(
+    "test_phs_rejects_non_positive_height_i_mst_and_met[%s-%s]",
+    (name, value) => {
+      const run = () =>
+        phs({ ...PHS_BASE, [name]: value, limit_inputs: false });
+      expect(run).toThrow(RangeError);
+      expect(run).toThrow(name);
+    },
+  );
+
+  // The array call, clo [0.5, 0, 0.5], is the scalar calls.
+  test.each(models)(
+    "test_phs_zero_clo_returns_the_skin_temperature_limit[%s]",
+    (standard) => {
+      const kwargs = {
+        ...PHS_BASE,
+        standard,
+        limit_inputs: false,
+        round_output: false,
+      };
+      const scalar = phs({ ...kwargs, clo: 0 });
+      const thin = phs({ ...kwargs, clo: 1e-9 });
+
+      for (const output of PHS_OUTPUTS)
+        expect(
+          approx(scalar[output], thin[output] ?? NaN, { rel: 1e-6, abs: 0 }),
+        ).toBe(true);
+
+      // clo=0 is outside the applicability limits, so limit_inputs=True still masks it
+      expect(phs({ ...PHS_BASE, clo: 0 }).t_re).toBe(null);
+    },
+  );
 });
 
 const posture_base = {
@@ -283,8 +396,8 @@ const posture_message =
 const phs_posture_message =
   "Posture has to be either 'standing', 'sitting', or 'crouching'.";
 
-// Mirrors the posture cases of pythermalcomfort v4.8.1 tests/test_choice_field.py
-// through the model, whose inputs class receives posture (models/phs.py:218).
+// Mirrors the posture cases of pythermalcomfort v4.9.0 tests/test_choice_field.py
+// through the model, whose inputs class receives posture (models/phs.py:219).
 describe("test_choice_field", () => {
   const allowed = ["sitting", "standing", "crouching"];
   const run = (posture: unknown) =>
@@ -355,7 +468,7 @@ const model_message =
 // What upstream's tests leave out, measured on pythermalcomfort 4.7.0 in the
 // parity image.
 describe("phs (JS-only)", () => {
-  // models/phs.py:25, :202-207.
+  // models/phs.py:25, :203-208.
   test("standards are ISO 7933's two editions, the default first", () => {
     expect(PHS_INFO.standards).toEqual(["7933-2023", "7933-2004"]);
     expect(PHS_INFO.inputs.standard.allowed).toBe(PHS_INFO.standards);
@@ -400,13 +513,21 @@ describe("phs (JS-only)", () => {
       { weight: 1001 },
       "The weight of the person should be in kg and it cannot exceed 1000",
     ],
+    [{ height: 0 }, "The height of the person should be in m and above 0"],
+    [{ i_mst: 0 }, "i_mst should be above 0"],
+    [{ met: 0 }, "met should be above 0"],
+    // Upstream checks height, then i_mst, then met (models/phs.py:313-320).
+    [
+      { height: 0, i_mst: 0, met: 0 },
+      "The height of the person should be in m and above 0",
+    ],
   ])("%o throws upstream's message, a RangeError", (changed, message) => {
     expect(() => call({ ...valid, ...changed })).toThrow(
       new RangeError(message),
     );
   });
 
-  // models/phs.py:300: int() truncates, so 100.7 and -0.5 pass the check.
+  // models/phs.py:301: int() truncates, so 100.7 and -0.5 pass the check.
   test("acclimatized is truncated before its check", () => {
     expect(call({ ...valid, acclimatized: 100.7 })).toEqual(call(valid));
     expect(call({ ...valid, acclimatized: -0.5 })).toEqual(
@@ -475,32 +596,49 @@ describe("phs (JS-only)", () => {
     },
   );
 
-  // Deviation phs-5, deviation phs-6.
+  // Deviation phs-6.
   test("a zero divisor throws RangeError where upstream returns uninitialised memory", () => {
-    for (const changed of [
-      { i_mst: 0 },
-      { height: 0 },
-      { clo: 0, limit_inputs: false },
-    ])
-      expect(() => call({ ...valid, ...changed })).toThrow(
-        new RangeError("division by zero"),
-      );
-    const masked = call({ ...valid, clo: 0 });
+    expect(() =>
+      call({ ...valid, clo: -1 / 0.28, limit_inputs: false }),
+    ).toThrow(new RangeError("division by zero"));
+  });
+
+  // Deviation phs-5.
+  test("a masked call does not reach the kernel's zero divisors", () => {
+    const masked = call({ ...valid, clo: -1 / 0.28 });
     expect(masked.t_re).toBe(null);
     expect(masked.warnings).toEqual([
-      expect.objectContaining({ key: "clo", value: 0 }),
+      expect.objectContaining({ key: "clo", value: -1 / 0.28 }),
     ]);
   });
 
-  // Deviation phs-7, deviation phs-8.
-  test("a loop that has not converged after 1000 iterations throws", () => {
-    for (const changed of [{ weight: 1e-300 }, { height: -1 }])
-      expect(() => call({ ...valid, ...changed })).toThrow(
-        new Error("Max iterations exceeded"),
+  // Upstream returns nan for every output here, measured on 4.9.0 in the parity
+  // image: below -237.3 °C the 2023 edition's p_a overflows to inf
+  // (models/phs.py:297, :574-597), and at a weight of 1e-300 or a t_sk of 1e200
+  // a temperature loop does not converge (:783-784, :846-847).
+  test.each([
+    { tdb: -237.4 },
+    { tdb: -238 },
+    { weight: 1e-300 },
+    { t_sk: 1e200 },
+  ])("%o gives null for every output", (changed) => {
+    for (const round_output of [true, false]) {
+      const { warnings, ...outputs } = call({
+        ...valid,
+        ...changed,
+        limit_inputs: false,
+        round_output,
+      });
+      expect(outputs).toEqual(
+        Object.fromEntries(
+          Object.keys(PHS_INFO.outputs).map((key) => [key, null]),
+        ),
       );
+      expect(warnings.every(({ kind }) => kind === "range")).toBe(true);
+    }
   });
 
-  // models/phs.py:692: numba's range truncates a duration that is not whole.
+  // models/phs.py:734: numba's range truncates a duration that is not whole.
   test("a duration that is not whole runs its whole minutes", () => {
     const run = (duration: number) =>
       call({ ...valid, duration, limit_inputs: false, round_output: false });

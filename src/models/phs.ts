@@ -23,6 +23,7 @@ export const _MODEL_2023 = 1;
 export const _POSTURE_STANDING = 0;
 const _POSTURE_SITTING = 1;
 const _POSTURE_CROUCHING = 2;
+const _MAX_ITERATIONS = 1000;
 
 export const PHS_LIMITS_ISO_7933 = deepFreeze({
   [Standard.iso_7933_2023]: {
@@ -178,7 +179,7 @@ export type PHS = OutputsOf<typeof PHS_INFO>;
  * @param inputs.tr - Mean radiant temperature, [°C].
  * @param inputs.v - Air speed, [m/s].
  * @param inputs.rh - Relative humidity, [%].
- * @param inputs.met - Metabolic rate, [met].
+ * @param inputs.met - Metabolic rate, [met]. Must be above 0.
  * @param inputs.clo - Clothing insulation, [clo].
  * @param inputs.posture - a string value presenting posture of person "sitting", "standing", or "crouching"
  * @param inputs.wme - external work, [met] default 0
@@ -196,11 +197,12 @@ export type PHS = OutputsOf<typeof PHS_INFO>;
  * > 0 <= v [m/s] <= 3, and 0.1 <= clo [clo] <= 1. The metabolic rate limit is
  * > standard-specific: 1.72 <= met [met] <= 7.73 (100-450 W/m2) in the 2004
  * > standard, and 0.97 <= met [met] <= 4.29 (56-250 W/m2) in the 2023 standard.
- * @param inputs.i_mst - Static moisture permeability index, [dimensionless]. Defaults to 0.38.
+ * @param inputs.i_mst - Static moisture permeability index, [dimensionless]. Defaults to 0.38. Must be
+ * above 0.
  * @param inputs.a_p - Fraction of the body surface covered by the reflective clothing, [dimensionless]. Defaults to 0.54.
  * @param inputs.drink - 1 if workers can drink freely, 0 otherwise. Defaults to 1.
  * @param inputs.weight - Body weight, [kg]. Defaults to 75.
- * @param inputs.height - Height, [m]. Defaults to 1.8.
+ * @param inputs.height - Height, [m]. Defaults to 1.8. Must be above 0.
  * @param inputs.walk_sp - Walking speed, [m/s]. Defaults to 0.
  * @param inputs.theta - Angle between walking direction and wind direction, [degrees]. Defaults to 0.
  * @param inputs.acclimatized - 100 if acclimatized subject, 0 otherwise. Defaults to 100.
@@ -382,6 +384,18 @@ export function phs(inputs: PHSInputs): PHS {
     );
   }
 
+  if (height <= 0) {
+    throw new RangeError("The height of the person should be in m and above 0");
+  }
+
+  if (i_mst <= 0) {
+    throw new RangeError("i_mst should be above 0");
+  }
+
+  if (met <= 0) {
+    throw new RangeError("met should be above 0");
+  }
+
   // Use explicit None sentinel for missing t_re and t_cr_eq
   t_re ??= t_cr;
   t_cr_eq ??= t_cr;
@@ -543,6 +557,25 @@ export function phs(inputs: PHSInputs): PHS {
   return buildOutputs(PHS_INFO, output, warnings);
 }
 
+type PhsOutputs = readonly [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+];
+
+function _phs_nan_outputs(): PhsOutputs {
+  const nan = NaN;
+  return [nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan];
+}
+
 /**
  * Map posture string(s) to integer code(s) for PHS calculations.
  *
@@ -603,19 +636,33 @@ export function _phs_optimized_scalar(
   evap_load_wm2_min: number,
   sweat_rate_watt: number,
   model_code: number,
-): readonly [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-] {
+): PhsOutputs {
+  if (!(
+    Number.isFinite(tdb) &&
+    Number.isFinite(tr) &&
+    Number.isFinite(v) &&
+    Number.isFinite(p_a) &&
+    Number.isFinite(met) &&
+    Number.isFinite(clo) &&
+    Number.isFinite(weight) &&
+    Number.isFinite(wme) &&
+    Number.isFinite(i_mst) &&
+    Number.isFinite(a_p) &&
+    Number.isFinite(height) &&
+    Number.isFinite(walk_sp) &&
+    Number.isFinite(theta) &&
+    Number.isFinite(f_r) &&
+    Number.isFinite(t_sk) &&
+    Number.isFinite(t_cr) &&
+    Number.isFinite(t_re) &&
+    Number.isFinite(t_cr_eq) &&
+    Number.isFinite(t_sk_t_cr_wg) &&
+    Number.isFinite(evap_load_wm2_min) &&
+    Number.isFinite(sweat_rate_watt)
+  )) {
+    return _phs_nan_outputs();
+  }
+
   // DuBois body surface area [m2]
   const a_dubois = 0.202 * weight ** 0.425 * height ** 0.725;
   // numba raises ZeroDivisionError at a zero divisor (deviation phs-6).
@@ -735,7 +782,6 @@ export function _phs_optimized_scalar(
   const corr_e = (2.6 * corr_tot - 6.5) * corr_tot + 4.9;
   let im_dyn = i_mst * corr_e;
   im_dyn = 0.9 < im_dyn ? 0.9 : im_dyn;
-  if (im_dyn === 0) throw new RangeError("division by zero");
   const r_t_dyn = i_tot_dyn / im_dyn / 16.7;
   const t_exp = 28.56 + 0.115 * tdb + 0.641 * p_a; // expired air temperature
   // respiratory convective heat flow [W/m2]
@@ -818,28 +864,31 @@ export function _phs_optimized_scalar(
     const p_sk = 0.6105 * Math.exp((17.27 * t_sk) / (t_sk + 237.3));
     let t_cl = tr + 0.1; // clothing surface temperature
     let h_r;
-    let iterations = 0;
+    let n_iterations = 0;
     for (;;) {
       // radiative heat transfer coefficient
-      if (t_cl - tr === 0) throw new RangeError("division by zero");
-      h_r =
-        (f_cl_r *
-          aux_r *
-          ((t_cl + 273) * (t_cl + 273) * ((t_cl + 273) * (t_cl + 273)) -
-            (tr + 273) * (tr + 273) * ((tr + 273) * (tr + 273)))) /
-        (t_cl - tr);
-      if (i_cl_dyn === 0) throw new RangeError("division by zero");
-      if (fcl * (hc_dyn + h_r) + 1 / i_cl_dyn === 0)
-        throw new RangeError("division by zero");
-      const t_cl_new =
-        (fcl * (hc_dyn * tdb + h_r * tr) + t_sk / i_cl_dyn) /
-        (fcl * (hc_dyn + h_r) + 1 / i_cl_dyn);
+      // Factor the difference of fourth powers to handle t_cl == tr.
+      const t_cl_k = t_cl + 273;
+      const tr_k = tr + 273;
+      h_r = f_cl_r * aux_r * (t_cl_k * t_cl_k + tr_k * tr_k) * (t_cl_k + tr_k);
+      let t_cl_new;
+      if (i_cl_dyn === 0) {
+        t_cl_new = t_sk;
+      } else {
+        if (fcl * (hc_dyn + h_r) + 1 / i_cl_dyn === 0)
+          throw new RangeError("division by zero");
+        t_cl_new =
+          (fcl * (hc_dyn * tdb + h_r * tr) + t_sk / i_cl_dyn) /
+          (fcl * (hc_dyn + h_r) + 1 / i_cl_dyn);
+      }
       if (Math.abs(t_cl - t_cl_new) <= 0.001) {
         break;
       }
       t_cl = (t_cl + t_cl_new) / 2;
-      iterations += 1;
-      if (iterations === 1000) throw new Error("Max iterations exceeded");
+      n_iterations += 1;
+      if (n_iterations > _MAX_ITERATIONS) {
+        return _phs_nan_outputs();
+      }
     }
 
     const convection = fcl * hc_dyn * (t_cl - tdb);
@@ -897,7 +946,7 @@ export function _phs_optimized_scalar(
     // body heat storage rate [W/m2]
     const d_storage = e_req - e_p + d_stored_eq;
     let t_cr_new = t_cr0;
-    iterations = 0;
+    n_iterations = 0;
     for (;;) {
       t_sk_t_cr_wg = 0.3 - 0.09 * (t_cr_new - 36.8);
       t_sk_t_cr_wg = 0.3 < t_sk_t_cr_wg ? 0.3 : t_sk_t_cr_wg;
@@ -912,8 +961,10 @@ export function _phs_optimized_scalar(
         break;
       }
       t_cr_new = (t_cr_new + t_cr) / 2;
-      iterations += 1;
-      if (iterations === 1000) throw new Error("Max iterations exceeded");
+      n_iterations += 1;
+      if (n_iterations > _MAX_ITERATIONS) {
+        return _phs_nan_outputs();
+      }
     }
 
     t_re = t_re0 + (2 * t_cr - 1.962 * t_re0 - 1.31) / 9;

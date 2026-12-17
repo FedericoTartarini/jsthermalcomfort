@@ -371,7 +371,7 @@ describe("_check_ashrae55_compliance (JS-only)", () => {
 
   // Upstream raises KeyError for met without clo and for v_limited without met
   // (_internal/ashrae55.py:105, :117), and ValueError for airspeed_control=False
-  // without v (:45-49; measured on 4.8.0), so the type rejects the three calls.
+  // without v (:45-49; measured on 4.9.1), so the type rejects the three calls.
   test("the type requires what upstream reads unguarded", () => {
     // @ts-expect-error clo goes with met.
     typed({ tdb: 20, tr: 20, met: 1.2 });

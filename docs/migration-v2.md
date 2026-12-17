@@ -15,6 +15,8 @@ NaN input: TypeError                    →  NaN input: RangeError
 lib/esm/… and lib/cjs/… paths           →  the root and five subpaths
 ```
 
+jsthermalcomfort 2.0.0 requires Node.js 22.13 or later.
+
 Every example on this page was run on the published 1.4.0 and on the `development` build that becomes 2.0.0, and its comment shows the value printed.
 
 ## Rules for every function

@@ -8,6 +8,8 @@ title: Installation
 npm install jsthermalcomfort
 ```
 
+jsthermalcomfort 2.0.0 requires Node.js 22.13 or later.
+
 Import functions by name, from the package root or from a subpath: `jsthermalcomfort/models`, `jsthermalcomfort/environment`, `jsthermalcomfort/clothing`, `jsthermalcomfort/psychrometrics` or `jsthermalcomfort/utilities`.
 
 ```javascript

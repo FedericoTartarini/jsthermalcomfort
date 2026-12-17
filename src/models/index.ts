@@ -20,7 +20,7 @@
  * @packageDocumentation
  */
 // `kind` and the site's plugin keep the export order below, whose functions
-// and `JOS3` follow the page order of pythermalcomfort v4.9.1's
+// follow the page order of pythermalcomfort v4.9.1's
 // `docs/documentation/models.rst`.
 import { heat_index_lu, HEAT_INDEX_LU_INFO } from "./heat_index_lu.ts";
 import {
@@ -107,6 +107,8 @@ import {
   WORK_CAPACITY_NIOSH_INFO,
 } from "./work_capacity_niosh.ts";
 import { pet_steady, PET_STEADY_INFO } from "./pet_steady.ts";
+// JOS3 is only a member of the default export, as in 1.4.0, until it is
+// compared with pythermalcomfort (jsthermalcomfort#191).
 import { JOS3 } from "./JOS3.js";
 import { classifyFromBins } from "../_internal/classifierBins.ts";
 
@@ -228,7 +230,6 @@ export {
   HUMIDEX_INFO,
   ireq,
   IREQ_INFO,
-  JOS3,
   net,
   NET_INFO,
   phs,

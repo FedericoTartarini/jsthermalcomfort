@@ -134,10 +134,12 @@ describe("NPM Package", () => {
     expect(jsthermalcomfort.models).toHaveProperty("use_fans_heatwaves");
   });
 
-  it("should have models.JOS3, and at the root and the models subpath", () => {
+  // JOS3 has not been compared with pythermalcomfort (#191), so, as in 1.4.0,
+  // it is only a member of the default export.
+  it("should have models.JOS3, but not as a named export", () => {
     expect(jsthermalcomfort.models).toHaveProperty("JOS3");
-    expect(namedExports.JOS3).toBe(jsthermalcomfort.models.JOS3);
-    expect(modelsExports.JOS3).toBe(jsthermalcomfort.models.JOS3);
+    expect(namedExports).not.toHaveProperty("JOS3");
+    expect(modelsExports).not.toHaveProperty("JOS3");
   });
 
   it("should have utilities.body_surface_area", () => {

@@ -95,3 +95,6 @@ lerna-debug.log
 Thumbs.db
 # Agent config
 .claude/
+
+# Local issue tracker and review notes (docs/agents/issue-tracker.md)
+.scratch/

@@ -32,6 +32,7 @@ from numpy._core._multiarray_umath import (
 )
 
 import pythermalcomfort.models as models
+from pythermalcomfort.environment import v_relative
 from pythermalcomfort.models.sports_heat_stress_risk import _SportsValues
 from scipy.optimize._minpack import error as minpack_error
 
@@ -136,28 +137,43 @@ def _adaptive_en(rng):
     }
 
 
+def _still_air_vr(rng, met, limit_inputs):
+    """vr in m/s, on both sides of the still-air limit at met.
+
+    The limit is vr >= 0 and vr, rounded to 3 decimals, <= v_relative(0.1, met)
+    (_internal/ashrae55.py:115-119). A tenth of the draws are the limit itself
+    and a fifth within 0.002 m/s of it, where the rounding decides; the others
+    reach 0.1 m/s past it, and past 2 m/s with the gate off, and below 0.
+    """
+    limit = float(v_relative(v=0.1, met=met))
+    draw = rng.random()
+    if draw < 0.1:
+        return limit
+    if draw < 0.3:
+        return float(rng.uniform(limit - 0.002, limit + 0.002))
+    return _value(rng, -0.05, limit + 0.1) if limit_inputs else _value(rng, -0.2, 2.5)
+
+
 def _ankle_draft(rng):
     # The ranges reach past ASHRAE 55's limits (tdb and tr 10-40 °C, met 1-4
     # met, clo 0-1.5 clo), so NaN positions and every check's warning are
     # compared too, and the hot, humid cases return the cooling effect's
-    # warning. With limit_inputs on, vr reaches a little past 0-0.2 m/s on
-    # both sides, outside which upstream raises (models/ankle_draft.py:152-155);
-    # with it off, vr reaches past 0.2 and 2 m/s and below 0. units comes in
-    # either case, as upstream upper-cases it.
+    # warning. vr is _still_air_vr's, outside whose limit upstream raises with
+    # limit_inputs on (models/ankle_draft.py:166-170). units comes in either
+    # case, as upstream upper-cases it.
     units = str(rng.choice(["SI", "IP", "si", "ip"]))
     limit_inputs = bool(rng.random() < 0.5)
+    met = _value(rng, 0.7, 4.4)
     if units.upper() == "SI":
-        t, v_ankle = (5.0, 45.0), (0.0, 0.6)
-        vr = (-0.05, 0.25) if limit_inputs else (-0.2, 2.5)
+        t, v_ankle, fps = (5.0, 45.0), (0.0, 0.6), 1.0
     else:
-        t, v_ankle = (41.0, 113.0), (0.0, 2.0)
-        vr = (-0.16, 0.82) if limit_inputs else (-0.66, 8.2)
+        t, v_ankle, fps = (41.0, 113.0), (0.0, 2.0), 3.281
     return {
         "tdb": _value(rng, *t),
         "tr": _value(rng, *t),
-        "vr": _value(rng, *vr),
+        "vr": _still_air_vr(rng, met, limit_inputs) * fps,
         "rh": _value(rng, 0.0, 100.0),
-        "met": _value(rng, 0.7, 4.4),
+        "met": met,
         "clo": _value(rng, 0.0, 2.0),
         "v_ankle": _value(rng, *v_ankle),
         "units": units,
@@ -218,7 +234,7 @@ def _cooling_effect(rng):
 def _discomfort_index(rng):
     # rh 100 makes di equal tdb, so a tdb on a category edge puts di on it,
     # where DISCOMFORT_CATEGORIES' right=False picks the upper class
-    # (models/discomfort_index.py:11-21, :80). tdb reaches past 99 °C, where the
+    # (models/discomfort_index.py:11-21, :79). tdb reaches past 99 °C, where the
     # category is NaN.
     if rng.random() < 0.05:
         return {
@@ -347,7 +363,7 @@ def _ireq(rng):
 def _net(rng):
     # Upstream checks no range (models/net.py:62-68, NETInputs at
     # classes_input.py:482-496), so tdb and v reach past the validation
-    # table's 25-40 °C and 0.1-4.5 m/s (ts_net.json at validation data v1.1.0).
+    # table's 25-40 °C and 0.1-4.5 m/s (ts_net.json at validation data v1.1.1).
     return {
         "tdb": _value(rng, -40.0, 60.0),
         "rh": _value(rng, 0.0, 100.0),
@@ -414,15 +430,15 @@ def _phs(rng):
     # number of minutes, a tenth of the time with a fraction, which numba's
     # range truncates. A tenth of the time, each keyword argument upstream
     # checks is drawn across its bound, where it raises
-    # (models/phs.py:288-320): sweat_rate_watt and evap_load_wm2_min across 0,
+    # (models/phs.py:291-323): sweat_rate_watt and evap_load_wm2_min across 0,
     # t_sk_t_cr_wg across 0 or 1, acclimatized across 0 or 100 (which int()
     # truncates first), drink between -0.5 and 1.5, weight across 0 or 1000,
     # height and i_mst across 0; met is, one case in twenty-five. Now and then
     # tdb is near -237.35 °C, where the 2023 edition's p_a overflows to inf
     # below -237.3 °C, or weight is 1e-300, where a temperature loop does not
     # converge, and the kernel returns NaN for every output
-    # (models/phs.py:574-597, :783-784). clo is 0 one case in twenty, where the
-    # clothing temperature is the skin's (:772-773), and is never below 0,
+    # (models/phs.py:577-600, :786-787). clo is 0 one case in twenty, where the
+    # clothing temperature is the skin's (:775-776), and is never below 0,
     # where the kernel can still divide by zero and numba's prange drops the
     # ZeroDivisionError (deviation phs-6).
     tdb = _across(rng, 0.03, [-237.35], 0.2, _value(rng, 10.0, 55.0))
@@ -929,20 +945,20 @@ def _utci(rng):
 
 
 def _vertical_tmp_grad_ppd(rng):
-    # The ranges reach past ASHRAE 55's limits (tdb and tr 10-40 °C, vr 0-0.2
-    # m/s as v_limited, met 1-4 met, clo 0-1.5 clo), so NaN positions and
-    # every check's warning are compared too, and the hot, humid cases return
-    # the cooling effect's warning. vr goes below 0 and past 0.2 m/s with
-    # either gate, more often with it off, and vertical_tmp_grad reaches the
+    # The ranges reach past ASHRAE 55's limits (tdb and tr 10-40 °C, met 1-4
+    # met, clo 0-1.5 clo, and vr's still-air limit, by _still_air_vr), so NaN
+    # positions and every check's warning are compared too, and the hot, humid
+    # cases return the cooling effect's warning. vertical_tmp_grad reaches the
     # gradients whose ppd_vg the 34.5 % baseline clamps to 0
-    # (models/vertical_tmp_grad_ppd.py:126-128).
+    # (models/vertical_tmp_grad_ppd.py:141-143).
     limit_inputs = bool(rng.random() < 0.5)
+    met = _value(rng, 0.7, 4.4)
     return {
         "tdb": _value(rng, 5.0, 45.0),
         "tr": _value(rng, 5.0, 45.0),
-        "vr": _value(rng, -0.05, 0.3) if limit_inputs else _value(rng, -0.2, 2.5),
+        "vr": _still_air_vr(rng, met, limit_inputs),
         "rh": _value(rng, 0.0, 100.0),
-        "met": _value(rng, 0.7, 4.4),
+        "met": met,
         "clo": _value(rng, 0.0, 2.0),
         "vertical_tmp_grad": _value(rng, -2.0, 12.0),
         "round_output": bool(rng.random() < 0.5),
@@ -954,7 +970,7 @@ def _wbgt(rng):
     # Upstream checks no range (models/wbgt.py:70-76, WBGTInputs at
     # classes_input.py:1021-1037), so twb, tg and tdb reach past the
     # validation table's 0-25 °C, 0-55 °C and 0-20 °C (ts_wbgt.json at
-    # validation data v1.1.0). tdb is left out half the time; half of the tdb
+    # validation data v1.1.1). tdb is left out half the time; half of the tdb
     # cases leave with_solar_load False, where tdb is ignored (:85-88), and a
     # fifth of the others set it True without a tdb, where upstream raises
     # (models/wbgt.py:82-83).
@@ -985,7 +1001,7 @@ def _wci(rng):
 def _wind_chill_temperature(rng):
     # Upstream checks no range (models/wind_chill_temperature.py:49-62), so
     # tdb and v reach past the validation table's -40 to 0 °C and 0.1 to
-    # 60 km/h (ts_wind_chill_temperature.json at validation data v1.1.0).
+    # 60 km/h (ts_wind_chill_temperature.json at validation data v1.1.1).
     return {
         "tdb": _value(rng, -50.0, 20.0),
         "v": _value(rng, 0.0, 120.0),
@@ -1058,8 +1074,8 @@ def _work_capacity_niosh(rng):
 
 
 # The exception a model's call with limit_inputs True raises after its
-# warnings: ankle_draft's where vr is outside 0-0.2 m/s
-# (models/ankle_draft.py:152-155). Any other raise stops the generator.
+# warnings: ankle_draft's where vr is outside the still-air limit
+# (models/ankle_draft.py:166-170). Any other raise stops the generator.
 GATED_RAISES = {"ankle_draft": ValueError}
 
 # The exception classes upstream raises past the bounds each model's generator
@@ -1101,7 +1117,7 @@ RAISES = {
 # A model whose inner public-model call takes an input that the gate changes:
 # its gate-off case records, as gated_warnings, the warnings each inner call
 # emits under the gate on the inputs it takes with the gate off. pmv_e adjusts
-# met by the first pmv_ppd_iso call's pmv (models/pmv_e.py:134), which the gate
+# met by the first pmv_ppd_iso call's pmv (models/pmv_e.py:139), which the gate
 # masks to NaN, so the same call with the gate on checks an unadjusted met.
 GATED_INNER = {"pmv_e": ("pythermalcomfort.models.pmv_e", "pmv_ppd_iso")}
 

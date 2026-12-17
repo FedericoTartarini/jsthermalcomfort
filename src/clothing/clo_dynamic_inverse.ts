@@ -8,6 +8,12 @@ import { clo_dynamic_iso_vr } from "./clo_dynamic_iso.ts";
 /** Decimals kept of the clothing insulation at most: far finer than a person enters one, far coarser than float noise. */
 const CLO_DECIMALS = 9;
 
+/** How far the correction of the answer may lie from `clo_dynamic`: `clo_dynamic_ashrae` rounds to 0.001. */
+const ASHRAE_TOLERANCE = 1e-3;
+
+/** How far the correction of the answer may lie from `clo_dynamic`: far wider than the nine decimals kept give. */
+const ISO_TOLERANCE = 1e-6;
+
 /**
  * Estimates the clothing insulation (I<sub>cl</sub>) that ASHRAE 55's correction,
  * `clo_dynamic_ashrae`, turns into a dynamic clothing insulation (I<sub>cl,r</sub>) at a
@@ -28,7 +34,9 @@ const CLO_DECIMALS = 9;
  *
  * At or below 1.2 met the correction is the identity, and so is its inverse.
  * A `clo_dynamic` at or below 0 is returned as it is: 0 for 0, and no
- * clothing insulation gives a negative one. NaN in any argument gives NaN.
+ * clothing insulation gives a negative one. An infinite `clo_dynamic` gives
+ * Infinity. NaN in any argument, any other infinite argument, or a
+ * `clo_dynamic` that no clothing insulation is corrected to gives NaN.
  *
  * @param clo_dynamic - dynamic clothing insulation (I<sub>cl,r</sub>), [clo]
  * @param met - metabolic rate, [met]
@@ -49,8 +57,12 @@ export function clo_dynamic_ashrae_inverse(
     if (typeof (value as unknown) !== "number")
       throw notOfType(key, "a number");
   }
-  if ([clo_dynamic, met].some((value) => Number.isNaN(value))) return NaN;
-  return inverseByBisection(clo_dynamic, (clo) => clo_dynamic_ashrae(clo, met));
+  if (Number.isNaN(clo_dynamic) || !Number.isFinite(met)) return NaN;
+  return inverseByBisection(
+    clo_dynamic,
+    (clo) => clo_dynamic_ashrae(clo, met),
+    ASHRAE_TOLERANCE,
+  );
 }
 
 /**
@@ -68,7 +80,9 @@ export function clo_dynamic_ashrae_inverse(
  * the correction's own arithmetic is no longer monotone.
  *
  * A `clo_dynamic` at or below 0 is returned as it is: 0 for 0, and no
- * clothing insulation gives a negative one. NaN in any argument gives NaN.
+ * clothing insulation gives a negative one. An infinite `clo_dynamic` gives
+ * Infinity. NaN in any argument, any other infinite argument, or a
+ * `clo_dynamic` that no clothing insulation is corrected to gives NaN.
  *
  * @param clo_dynamic - dynamic clothing insulation (I<sub>cl,r</sub>), [clo]
  * @param met - metabolic rate, [met]
@@ -94,10 +108,15 @@ export function clo_dynamic_iso_vr_inverse(
     if (typeof (value as unknown) !== "number")
       throw notOfType(key, "a number");
   }
-  if ([clo_dynamic, met, vr, i_a].some((value) => Number.isNaN(value)))
+  if (
+    Number.isNaN(clo_dynamic) ||
+    [met, vr, i_a].some((value) => !Number.isFinite(value))
+  )
     return NaN;
-  return inverseByBisection(clo_dynamic, (clo) =>
-    clo_dynamic_iso_vr(clo, met, vr, i_a),
+  return inverseByBisection(
+    clo_dynamic,
+    (clo) => clo_dynamic_iso_vr(clo, met, vr, i_a),
+    ISO_TOLERANCE,
   );
 }
 
@@ -106,14 +125,26 @@ export function clo_dynamic_iso_vr_inverse(
  * to the last float and then the roundest decimal beside the answer that is
  * corrected to exactly `clo_dynamic`, at most nine decimals. `correction` gives
  * 0 for 0, never falls as the clothing insulation rises, and rises without
- * bound, as both clothing corrections do.
+ * bound, as both clothing corrections do for realistic air speeds. Where it
+ * does not, as ISO 7730's does above about 14 m/s or where it gives NaN, the
+ * answer is NaN unless its correction lies within `tolerance` of
+ * `clo_dynamic`.
  */
 function inverseByBisection(
   clo_dynamic: number,
   correction: (clo: number) => number,
+  tolerance: number,
 ): number {
-  if (!(clo_dynamic > 0)) return clo_dynamic;
+  if (!(clo_dynamic > 0) || clo_dynamic === Infinity) return clo_dynamic;
+  const answer = searchInverse(clo_dynamic, correction);
+  return Math.abs(correction(answer) - clo_dynamic) <= tolerance ? answer : NaN;
+}
 
+/** The search of `inverseByBisection`, before its answer is checked. */
+function searchInverse(
+  clo_dynamic: number,
+  correction: (clo: number) => number,
+): number {
   // correction(lower) < clo_dynamic <= correction(upper), from here to the end.
   let lower = 0;
   let upper = 1;

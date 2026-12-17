@@ -46,8 +46,8 @@ describe("rh_from_dew_point", () => {
     expect(call(11.9)).toThrow(new TypeError("tdb must be a number."));
   });
 
-  it("does not throw for NaN", () => {
-    expect(call(NaN, 21)).not.toThrow();
-    expect(call(11.9, NaN)).not.toThrow();
+  it("returns NaN for a NaN argument", () => {
+    expect(rh_from_dew_point(NaN, 21)).toBeNaN();
+    expect(rh_from_dew_point(11.9, NaN)).toBeNaN();
   });
 });

@@ -154,8 +154,13 @@ export type PMVPPDAshrae = OutputsOf<typeof PMV_PPD_ASHRAE_INFO>;
  * > function returns `null`. If false returns pmv and ppd
  * > values even if input values are outside the applicability limits of the model.
  * >
- * > The ASHRAE 55 2020 limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
+ * > The limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
  * > 0 <= vr [m/s] <= 2, 1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5.
+ * > The `tdb` and `tr` limits and the 2 m/s `vr` limit are the sensor
+ * > measurement ranges of ASHRAE 55-2023 Table 7-1, not limits of the PMV
+ * > method. The upper `met` and `clo` limits are the scope of the standard
+ * > (Sections 5.2.1.4 and 5.2.2.3). The 1 met lower limit comes from the 2020
+ * > edition (Section 5.3.1.1), which the 2023 edition removed.
  * @param inputs.airspeed_control - By default, this function assumes that the
  * occupant has control over the airspeed. In this case, the ASHRAE 55 Standard does
  * not impose any airspeed limits. On the other hand, if the occupant has no control

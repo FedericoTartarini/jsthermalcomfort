@@ -4,7 +4,7 @@ import { mean_radiant_tmp as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 import { DEFAULT_TOLERANCE } from "../parity/harness.ts";
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_environment.py, test_t_mrt, one
+// Mirrors pythermalcomfort v4.9.1 tests/test_environment.py, test_t_mrt, one
 // array element per case, with np.allclose's tolerance (rtol 1e-5, atol 0.1);
 // its keyword calls are positional here.
 describe("test_environment", () => {
@@ -31,7 +31,7 @@ describe("test_environment", () => {
   });
 });
 
-// Mirrors the mean_radiant_tmp row of pythermalcomfort v4.9.0
+// Mirrors the mean_radiant_tmp row of pythermalcomfort v4.9.1
 // tests/test_utilities.py, one array element per case, with
 // np.testing.assert_allclose's tolerance (rtol 1e-7, atol 0.1), without
 // upstream's DeprecationWarning from an old import path the library does not

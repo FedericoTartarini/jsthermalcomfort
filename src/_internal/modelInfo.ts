@@ -217,7 +217,7 @@ export interface BoolField {
  * Where upstream's text embeds the value given, `message` is a function of
  * that value, which the parse calls with `String(value)`:
  * `pmv_ppd_ashrae`'s `standard` reads "Model 'random' is not supported. …"
- * (`models/pmv_ppd_ashrae.py:182-188`).
+ * (`models/pmv_ppd_ashrae.py:187-193`).
  *
  * `nullable` marks a `choice_field`: `BaseInputs` skips one that is `None`
  * (`classes_input.py:138-139`), so `null` passes the parse unchanged.

@@ -16,7 +16,7 @@ const weight = 75;
 const height = 1.8;
 const a_dubois = 0.202 * weight ** 0.425 * height ** 0.725;
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_phs.py. A `pytest.raises(ValueError)`
+// Mirrors pythermalcomfort v4.9.1 tests/test_phs.py. A `pytest.raises(ValueError)`
 // becomes a throw of the class the library maps that case to, a RangeError.
 describe("test_phs", () => {
   test.each(reference_table.data)("test_phs: fixture case %#", (entry) => {
@@ -396,8 +396,8 @@ const posture_message =
 const phs_posture_message =
   "Posture has to be either 'standing', 'sitting', or 'crouching'.";
 
-// Mirrors the posture cases of pythermalcomfort v4.9.0 tests/test_choice_field.py
-// through the model, whose inputs class receives posture (models/phs.py:219).
+// Mirrors the posture cases of pythermalcomfort v4.9.1 tests/test_choice_field.py
+// through the model, whose inputs class receives posture (models/phs.py:222).
 describe("test_choice_field", () => {
   const allowed = ["sitting", "standing", "crouching"];
   const run = (posture: unknown) =>
@@ -468,7 +468,7 @@ const model_message =
 // What upstream's tests leave out, measured on pythermalcomfort 4.7.0 in the
 // parity image.
 describe("phs (JS-only)", () => {
-  // models/phs.py:25, :203-208.
+  // models/phs.py:25, :206-211.
   test("standards are ISO 7933's two editions, the default first", () => {
     expect(PHS_INFO.standards).toEqual(["7933-2023", "7933-2004"]);
     expect(PHS_INFO.inputs.standard.allowed).toBe(PHS_INFO.standards);
@@ -516,7 +516,7 @@ describe("phs (JS-only)", () => {
     [{ height: 0 }, "The height of the person should be in m and above 0"],
     [{ i_mst: 0 }, "i_mst should be above 0"],
     [{ met: 0 }, "met should be above 0"],
-    // Upstream checks height, then i_mst, then met (models/phs.py:313-320).
+    // Upstream checks height, then i_mst, then met (models/phs.py:316-323).
     [
       { height: 0, i_mst: 0, met: 0 },
       "The height of the person should be in m and above 0",
@@ -527,7 +527,7 @@ describe("phs (JS-only)", () => {
     );
   });
 
-  // models/phs.py:301: int() truncates, so 100.7 and -0.5 pass the check.
+  // models/phs.py:304: int() truncates, so 100.7 and -0.5 pass the check.
   test("acclimatized is truncated before its check", () => {
     expect(call({ ...valid, acclimatized: 100.7 })).toEqual(call(valid));
     expect(call({ ...valid, acclimatized: -0.5 })).toEqual(
@@ -614,8 +614,8 @@ describe("phs (JS-only)", () => {
 
   // Upstream returns nan for every output here, measured on 4.9.0 in the parity
   // image: below -237.3 °C the 2023 edition's p_a overflows to inf
-  // (models/phs.py:297, :574-597), and at a weight of 1e-300 or a t_sk of 1e200
-  // a temperature loop does not converge (:783-784, :846-847).
+  // (models/phs.py:300, :577-600), and at a weight of 1e-300 or a t_sk of 1e200
+  // a temperature loop does not converge (:786-787, :849-850).
   test.each([
     { tdb: -237.4 },
     { tdb: -238 },
@@ -638,7 +638,7 @@ describe("phs (JS-only)", () => {
     }
   });
 
-  // models/phs.py:734: numba's range truncates a duration that is not whole.
+  // models/phs.py:737: numba's range truncates a duration that is not whole.
   test("a duration that is not whole runs its whole minutes", () => {
     const run = (duration: number) =>
       call({ ...valid, duration, limit_inputs: false, round_output: false });

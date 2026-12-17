@@ -126,6 +126,10 @@ export type EPMV = OutputsOf<typeof PMV_E_INFO>;
  * > [!NOTE]
  * > The ISO 7730 [7730ISO2005](../../docs/references.md#7730iso2005) [7730ISO2025](../../docs/references.md#7730iso2025) limits are 10 <= tdb [°C] <= 30, 10 <= tr [°C] <= 40,
  * > 0 <= vr [m/s] <= 1, 0.8 <= met [met] <= 4, 0 <= clo [clo] <= 2, 0 <= pa [Pa] <= 2700, and -2 <= PMV <= 2.
+ * >
+ * > When the first PMV is above 0, the function lowers `met` by 6.7 % per
+ * > unit of PMV and checks these limits again with the lowered value. So a
+ * > `met` within the limits, such as 0.8 met, can still give `null`.
  *
  * @returns An object containing the Adjusted Predicted Mean Votes with Expectancy Factor. See `EPMV` for more details.
  * To access the `e_pmv` value, use the `e_pmv` property of the returned `EPMV` object, e.g., `result.e_pmv`.

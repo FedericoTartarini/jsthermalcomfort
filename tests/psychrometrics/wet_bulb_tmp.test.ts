@@ -3,7 +3,7 @@ import { wet_bulb_tmp } from "../../src/psychrometrics/index.ts";
 import { wet_bulb_tmp as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors the wet_bulb_tmp case of pythermalcomfort v4.9.0
+// Mirrors the wet_bulb_tmp case of pythermalcomfort v4.9.1
 // tests/test_psychrometrics.py.
 describe("test_psychrometrics", () => {
   test("test_t_wb", () => {
@@ -12,7 +12,7 @@ describe("test_psychrometrics", () => {
   });
 });
 
-// Mirrors the wet_bulb_tmp row of pythermalcomfort v4.9.0
+// Mirrors the wet_bulb_tmp row of pythermalcomfort v4.9.1
 // tests/test_utilities.py, with np.testing.assert_allclose's tolerance (rtol
 // 1e-7, atol 1e-8), without upstream's DeprecationWarning from an old import
 // path the library does not serve (deviation _shared-187).

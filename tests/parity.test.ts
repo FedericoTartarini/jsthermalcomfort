@@ -523,7 +523,7 @@ describe("exemptions", () => {
 
 const PINS = {
   python: "3.12.15",
-  packages: { numpy: "2.5.4", pythermalcomfort: "4.9.0" },
+  packages: { numpy: "2.5.4", pythermalcomfort: "4.9.1" },
 };
 
 function header(overrides: Partial<Header> = {}): Header {
@@ -560,7 +560,7 @@ describe("check_header", () => {
       'header: machine "arm64", expected "x86_64"',
       'header: python "3.13.1", expected the pinned "3.12.15"',
       'header: numpy "2.4.0", expected the pinned "2.5.4"',
-      'header: pythermalcomfort missing, expected the pinned "4.9.0"',
+      'header: pythermalcomfort missing, expected the pinned "4.9.1"',
       'header: scipy "1.18.1" is not pinned',
     ]);
   });
@@ -571,7 +571,7 @@ describe("read_pins", () => {
     const pins = read_pins(root);
     expect(pins.python).toMatch(/^3\.12\.\d+$/);
     expect(pins.packages).toMatchObject({
-      pythermalcomfort: "4.9.0",
+      pythermalcomfort: "4.9.1",
       scipy: "1.18.1",
     });
   });
@@ -587,7 +587,7 @@ const MODELS: readonly ParityModel[] = [
         inputs as unknown as Parameters<typeof adaptive_ashrae>[0],
       ),
     // Upstream rounds the five temperatures with np.around after converting
-    // them under IP (models/adaptive_ashrae.py:177-183).
+    // them under IP (models/adaptive_ashrae.py:181-187).
     rounded: ({ round_output }) =>
       round_output === true
         ? Object.entries(ADAPTIVE_ASHRAE_INFO.outputs)
@@ -616,7 +616,7 @@ const MODELS: readonly ParityModel[] = [
     info: ANKLE_DRAFT_INFO,
     run: (inputs) =>
       ankle_draft(inputs as unknown as Parameters<typeof ankle_draft>[0]),
-    // Upstream always rounds ppd_ad with np.around (models/ankle_draft.py:131-136).
+    // Upstream always rounds ppd_ad with np.around (models/ankle_draft.py:145-150).
     rounded: () => ["ppd_ad"],
     // The cooling effect's notice, which upstream emits twice, is exempt by the
     // register (deviation ankle_draft-5).
@@ -655,7 +655,7 @@ const MODELS: readonly ParityModel[] = [
       discomfort_index(
         inputs as unknown as Parameters<typeof discomfort_index>[0],
       ),
-    // Upstream always rounds di with np.around (models/discomfort_index.py:83).
+    // Upstream always rounds di with np.around (models/discomfort_index.py:82).
     rounded: () => ["di"],
     warnings: true,
   },
@@ -754,12 +754,12 @@ const MODELS: readonly ParityModel[] = [
       phs({ ...inputs, standard: model } as unknown as Parameters<
         typeof phs
       >[0]),
-    // Upstream rounds every output with np.around (models/phs.py:458-463).
+    // Upstream rounds every output with np.around (models/phs.py:461-466).
     rounded: ({ round_output }) =>
       round_output === true ? Object.keys(PHS_INFO.outputs) : [],
     // V8's Math.exp differs from glibc's exp by an ulp on some arguments, and
-    // the kernel's convergence tests carry it to 3.3e-9 relative over 480
-    // minutes (the register's Notes).
+    // the kernel's convergence tests carry it to 9.0e-10 relative on the 4.9.1
+    // data (the register's Notes).
     tolerance: { rel: 1e-8, abs: 1e-12 },
     warnings: true,
   },
@@ -784,7 +784,7 @@ const MODELS: readonly ParityModel[] = [
     name: "pmv_e",
     info: PMV_E_INFO,
     run: (inputs) => pmv_e(inputs as unknown as Parameters<typeof pmv_e>[0]),
-    // Upstream rounds e_pmv with np.around (models/pmv_e.py:147).
+    // Upstream rounds e_pmv with np.around (models/pmv_e.py:152).
     rounded: () => ["e_pmv"],
     warnings: true,
   },
@@ -796,7 +796,7 @@ const MODELS: readonly ParityModel[] = [
       pmv_ppd_ashrae({ ...inputs, standard: model } as unknown as Parameters<
         typeof pmv_ppd_ashrae
       >[0]),
-    // Upstream rounds pmv and ppd with np.round (models/pmv_ppd_ashrae.py:239-241).
+    // Upstream rounds pmv and ppd with np.round (models/pmv_ppd_ashrae.py:244-246).
     rounded: ({ round_output }) =>
       round_output === true ? ["pmv", "ppd"] : [],
     // The cooling effect's notice, which upstream emits twice, is exempt by
@@ -941,7 +941,7 @@ const MODELS: readonly ParityModel[] = [
       vertical_tmp_grad_ppd(
         inputs as unknown as Parameters<typeof vertical_tmp_grad_ppd>[0],
       ),
-    // Upstream rounds ppd_vg with np.round (models/vertical_tmp_grad_ppd.py:131-132).
+    // Upstream rounds ppd_vg with np.round (models/vertical_tmp_grad_ppd.py:146-147).
     rounded: ({ round_output }) => (round_output === true ? ["ppd_vg"] : []),
     // The cooling effect's notice, which upstream emits twice, is exempt by the
     // register (deviation vertical_tmp_grad_ppd-5).

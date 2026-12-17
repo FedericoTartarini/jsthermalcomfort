@@ -6,7 +6,7 @@
  * @packageDocumentation
  */
 // `kind` keeps the export order below, whose functions follow the page order
-// of pythermalcomfort v4.9.0's `docs/documentation/utilities_functions.rst`.
+// of pythermalcomfort v4.9.1's `docs/documentation/utilities_functions.rst`.
 import {
   met_typical_tasks,
   clo_typical_ensembles,

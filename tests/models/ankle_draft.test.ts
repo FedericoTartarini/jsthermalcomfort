@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { v_relative } from "../../src/environment/index.ts";
 import { ankle_draft, ANKLE_DRAFT_INFO } from "../../src/models/index.ts";
 import { Units } from "../../src/utilities/index.ts";
 import { ankle_draft as from_root } from "../../src/index.ts";
@@ -14,7 +15,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.ankleDraft,
 );
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_ankle_draft.py. Upstream's
+// Mirrors pythermalcomfort v4.9.1 tests/test_ankle_draft.py. Upstream's
 // arrays are called element-wise, and a UserWarning becomes a range row.
 describe("test_ankle_draft", () => {
   test.each(reference_table.data)(
@@ -176,12 +177,37 @@ describe("test_ankle_draft", () => {
     expect(ankle_draft({ ...inputs, tdb: 25 }).acceptability).toBe(true);
     expect(() => ankle_draft({ ...inputs, tdb: NaN })).toThrow(RangeError);
   });
+
+  // Upstream's vr = [0.16, 0.17] and v_relative(v=[0.1, 0.11]) give NaN for the
+  // second element, which a scalar call raises for.
+  test("test_ankle_draft_vr_still_air_limit", () => {
+    const base = { tdb: 25, tr: 25, rh: 50, met: 1.2, clo: 0.5, v_ankle: 0.3 };
+    expect(ankle_draft({ vr: 0.1, ...base }).ppd_ad).toBe(14.8);
+    expect(() => ankle_draft({ vr: 0.17, ...base })).toThrow("0.1 m/s");
+    expect(ankle_draft({ vr: 0.16, ...base }).ppd_ad).not.toBe(null);
+    // 20 fpm is 0.1 m/s
+    const ip = { ...base, tdb: 77, tr: 77, v_ankle: 1.312, units: Units.IP };
+    expect(ankle_draft({ vr: 0.328, ...ip }).ppd_ad).not.toBe(null);
+  });
+
+  test.each([1.0, 1.1, 1.2, 1.265, 1.29])(
+    "test_ankle_draft_limit_matches_v_relative: met %s",
+    (met) => {
+      const base = { tdb: 25, tr: 25, rh: 50, met, clo: 0.5, v_ankle: 0.3 };
+      expect(
+        ankle_draft({ vr: v_relative(0.1, met), ...base }).ppd_ad,
+      ).not.toBe(null);
+      expect(() => ankle_draft({ vr: v_relative(0.11, met), ...base })).toThrow(
+        RangeError,
+      );
+    },
+  );
 });
 
 const valid = {
   tdb: 25,
   tr: 25,
-  vr: 0.2,
+  vr: 0.1,
   rh: 50,
   met: 1.2,
   clo: 0.5,
@@ -195,8 +221,8 @@ describeModelContract(ankle_draft, ANKLE_DRAFT_INFO, valid, {
 
 const call = (inputs: unknown) =>
   ankle_draft(inputs as Parameters<typeof ankle_draft>[0]);
-const v_limited_message =
-  "This equation is only applicable for air speed lower than 0.2 m/s";
+const still_air_message =
+  "This equation is only applicable for an average air speed of 0.1 m/s (20 fpm) or lower. The average air speed is vr minus the activity-generated air speed.";
 const notice = {
   kind: "notice",
   message: "Cooling effect could not be calculated. Returning 0.",
@@ -225,29 +251,30 @@ describe("ankle_draft (JS-only)", () => {
     expect([result.ppd_ad, result.acceptability]).toEqual([null, null]);
   });
 
-  // models/ankle_draft.py:90-94.
+  // models/ankle_draft.py:104-108.
   test("the docstring's example gives its outputs", () => {
     expect(call(valid)).toEqual({
-      ppd_ad: 18.5,
+      ppd_ad: 14.8,
       acceptability: true,
       warnings: [],
     });
   });
 
-  test("IP inputs are converted, vr before its 0.2 m/s check", () => {
+  // At 1.2 met the limit is 0.16 m/s, 0.525 fps (measured on 4.9.1 in the parity image).
+  test("IP inputs are converted, vr before its still-air check", () => {
     const ip = { ...valid, tdb: 77, tr: 77, v_ankle: 1.0, units: "IP" };
-    expect(call({ ...ip, vr: 0.6 }).ppd_ad).toBe(17.7);
-    expect(() => call({ ...ip, vr: 0.7 })).toThrow(
-      new RangeError(v_limited_message),
+    expect(call({ ...ip, vr: 0.5 }).ppd_ad).toBe(16.0);
+    expect(() => call({ ...ip, vr: 0.6 })).toThrow(
+      new RangeError(still_air_message),
     );
   });
 
   // Deviation ankle_draft-7.
-  test.each([0.3, -0.1])(
-    "vr %s, outside 0-0.2 m/s, throws upstream's message with the gate on",
+  test.each([0.1606, 0.3, -0.1])(
+    "vr %s, outside the still-air limit, throws upstream's message with the gate on",
     (vr) => {
       expect(() => call({ ...valid, vr })).toThrow(
-        new RangeError(v_limited_message),
+        new RangeError(still_air_message),
       );
     },
   );
@@ -298,10 +325,10 @@ describe("ankle_draft (JS-only)", () => {
         bound: { min: 0, max: 1.5 },
       }),
       expect.objectContaining({
-        key: "v_limited",
+        key: "vr",
         role: "input",
         value: 2.5,
-        bound: ANKLE_DRAFT_INFO.inputs.vr.applicability,
+        bound: { min: 0, max: 1.3 },
       }),
     ]);
     expect(result.ppd_ad).toBe(0.0);
@@ -325,7 +352,7 @@ describe("ankle_draft (JS-only)", () => {
     expect(result.acceptability).toBe(null);
   });
 
-  // Deviation ankle_draft-3: upstream warns the notice twice, then 'tdb' and 'v_limited'.
+  // Deviation ankle_draft-3: upstream warns the notice twice, then 'tdb' and 'vr'.
   test("the inner pmv_ppd_ashrae call gives its notice, not its range rows", () => {
     const result = call({
       tdb: 50,
@@ -340,7 +367,7 @@ describe("ankle_draft (JS-only)", () => {
     expect(result.warnings).toEqual([
       notice,
       expect.objectContaining({ key: "tdb", value: 50 }),
-      expect.objectContaining({ key: "v_limited", value: 0.3 }),
+      expect.objectContaining({ key: "vr", value: 0.3 }),
     ]);
   });
 

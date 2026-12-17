@@ -105,7 +105,7 @@ const v2_calls: Record<string, object> = {
   ankle_draft: {
     tdb: 25,
     tr: 25,
-    vr: 0.2,
+    vr: 0.1,
     rh: 50,
     met: 1.2,
     clo: 0.5,

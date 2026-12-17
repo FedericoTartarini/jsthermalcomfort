@@ -98,8 +98,8 @@ export type Humidex = OutputsOf<typeof HUMIDEX_INFO>;
  * const results = [
  *   { tdb: 25, rh: 50 },
  *   { tdb: 30, rh: 60 },
- * ].map((inputs) => humidex({ ...inputs, round_output: false }));
- * console.log(results.map((r) => r.humidex)); // [28.227037412839586, 38.55535958479931]
+ * ].map((inputs) => humidex(inputs));
+ * console.log(results.map((r) => r.humidex)); // [28.2, 38.6]
  * console.log(results.map((r) => r.discomfort));
  * // ["Little or no discomfort", "Evident discomfort"]
  * ```

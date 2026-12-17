@@ -29,11 +29,7 @@ export const ANKLE_DRAFT_INFO = deepFreeze({
   inputs: {
     tdb: { kind: "numeric", unit: "°C", applicability: ASHRAE_55_LIMITS.tdb },
     tr: { kind: "numeric", unit: "°C", applicability: ASHRAE_55_LIMITS.tr },
-    vr: {
-      kind: "numeric",
-      unit: "m/s",
-      applicability: ASHRAE_55_LIMITS.v_limited,
-    },
+    vr: { kind: "numeric", unit: "m/s", applicability: ASHRAE_55_LIMITS.v },
     rh: { kind: "numeric", unit: "%" },
     met: {
       kind: "numeric",
@@ -73,7 +69,16 @@ export type AnkleDraft = OutputsOf<typeof ANKLE_DRAFT_INFO>;
  * Calculate the percentage of thermally dissatisfied people with the ankle draft
  * (0.1 m) above floor level [Liu2017](../../docs/references.md#liu2017).
  *
- * This equation is only applicable for vr < 0.2 m/s (40 fpm).
+ * ASHRAE 55-2023 applies the ankle draft limit only in still air, with an average air
+ * speed of 0.1 m/s (20 fpm) or lower. Above 0.1 m/s the standard uses the elevated
+ * air speed method instead (Section 5.3.5.3, exception, and Normative Appendix D1).
+ * The average air speed is the measured one, not `vr`, so the function compares `vr`,
+ * rounded to 3 decimals, with the relative air speed that
+ * `v_relative` gives for 0.1 m/s at the same
+ * `met`. At 1.2 met, for example, it accepts `vr` up to 0.16 m/s. The standard also
+ * applies it only to occupants below 0.7 clo and 1.3 met (Section 5.3.5.1), and
+ * [Liu2017](../../docs/references.md#liu2017) fitted the equation to seated occupants at 0.3 to 0.7 clo. The
+ * function does not enforce these two limits.
  *
  * @param inputs
  * @param inputs.tdb - Dry bulb air temperature, default in [°C] or [°F] if `units` = 'IP'.
@@ -106,8 +111,13 @@ export type AnkleDraft = OutputsOf<typeof ANKLE_DRAFT_INFO>;
  * @param inputs.limit_inputs - By default, if the inputs are outside the standard applicability limits the
  * function returns `null`. If false, returns values even if input values are
  * outside the applicability limits of the model. Defaults to true. The
- * applicability limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
- * 0 <= vr [m/s] <= 0.2, 1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5.
+ * limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 2 with
+ * an average air speed of 0.1 m/s or lower,
+ * 1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5. The `tdb` and `tr` limits are
+ * the sensor measurement ranges of ASHRAE 55-2023 Table 7-1, and the `vr` limit is
+ * the still-air limit described above. The upper `met` and `clo` limits are the
+ * scope of ASHRAE 55 (Sections 5.2.1.4 and 5.2.2.3). The 1 met lower limit comes
+ * from the 2020 edition (Section 5.3.1.1).
  *
  * @returns Object containing the results of the ankle draft calculation. See `AnkleDraft` for more details.
  *
@@ -124,7 +134,7 @@ export type AnkleDraft = OutputsOf<typeof ANKLE_DRAFT_INFO>;
  * const results = ankle_draft({
  *   tdb: 25,
  *   tr: 25,
- *   vr: 0.2,
+ *   vr: 0.1,
  *   rh: 50,
  *   met: 1.2,
  *   clo: 0.5,
@@ -132,7 +142,7 @@ export type AnkleDraft = OutputsOf<typeof ANKLE_DRAFT_INFO>;
  *   units: "SI",
  * });
  * console.log(results);
- * // { ppd_ad: 18.5, acceptability: true, warnings: [] }
+ * // { ppd_ad: 14.8, acceptability: true, warnings: [] }
  * ```
  */
 export function ankle_draft(inputs: AnkleDraftInputs): AnkleDraft {
@@ -192,7 +202,8 @@ export function ankle_draft(inputs: AnkleDraftInputs): AnkleDraft {
 
   if (limit_inputs && Number.isNaN(v_limited)) {
     throw new RangeError(
-      "This equation is only applicable for air speed lower than 0.2 m/s",
+      "This equation is only applicable for an average air speed of 0.1 m/s (20 fpm) or lower. " +
+        "The average air speed is vr minus the activity-generated air speed.",
     );
   }
 
@@ -201,7 +212,8 @@ export function ankle_draft(inputs: AnkleDraftInputs): AnkleDraft {
     Number.isNaN(tr_valid) ||
     Number.isNaN(v_valid) ||
     Number.isNaN(met_valid) ||
-    Number.isNaN(clo_valid)
+    Number.isNaN(clo_valid) ||
+    Number.isNaN(v_limited)
   );
   ppd_val = limit_inputs && !all_valid ? NaN : ppd_val;
   acceptability = limit_inputs && !all_valid ? NaN : acceptability;

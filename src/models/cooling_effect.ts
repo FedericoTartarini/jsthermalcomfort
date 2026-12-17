@@ -61,7 +61,7 @@ export type CE = OutputsOf<typeof COOLING_EFFECT_INFO>;
 
 /**
  * Return the value of the Cooling Effect ([CE](https://en.wikipedia.org/wiki/Thermal_comfort#Cooling_Effect)) calculated in compliance with the
- * ASHRAE 55 2020 Standard [55ASHRAE2023](../../docs/references.md#55ashrae2023). The [CE](https://en.wikipedia.org/wiki/Thermal_comfort#Cooling_Effect) of the elevated air speed is the
+ * ASHRAE 55-2023 Standard [55ASHRAE2023](../../docs/references.md#55ashrae2023). The [CE](https://en.wikipedia.org/wiki/Thermal_comfort#Cooling_Effect) of the elevated air speed is the
  * value that, when subtracted equally from both the average air temperature and the
  * mean radiant temperature, yields the same [SET](https://en.wikipedia.org/wiki/Thermal_comfort#Standard_effective_temperature) under still air as in the first
  * [SET](https://en.wikipedia.org/wiki/Thermal_comfort#Standard_effective_temperature) calculation under elevated air speed. The cooling effect is calculated only

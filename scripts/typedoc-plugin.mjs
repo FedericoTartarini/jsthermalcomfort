@@ -39,7 +39,7 @@
  * such as `JOS3` among the functions. Each run of members in one category
  * sits under the category's title and its `@categoryDescription`, as an
  * introduction sits above its models on upstream's page
- * (`docs/documentation/models.rst:131-160` and `:218-298` at v4.9.0).
+ * (`docs/documentation/models.rst:131-160` and `:218-298` at v4.9.1).
  *
  * The `models` page ends with the section "Model info and warnings", built
  * from the exports declared in `src/_internal/`, which only `models`
@@ -1537,7 +1537,7 @@ const PROJECT_PAGE = Symbol("the project's page");
 /**
  * The header's page links, in the order of pythermalcomfort's header
  * (https://pythermalcomfort.readthedocs.io/en/latest/, version 4.8.1, checked
- * 2026-11-20; the pages of the toctrees in `docs/index.rst:9-26` at v4.9.0):
+ * 2026-11-20; the pages of the toctrees in `docs/index.rst:9-26` at v4.9.1):
  * each label with the file of the document it opens (as
  * {@link documentFile} names it), or {@link PROJECT_PAGE}.
  *
@@ -1884,7 +1884,7 @@ function leftColumn(markup) {
  * home page, Installation, Contributing and Authors. On pythermalcomfort's
  * site the home page, `installation.html` and `authors.html` have none
  * (https://pythermalcomfort.readthedocs.io/en/latest/, version 4.8.1, checked
- * 2026-11-20; `docs/conf.py:73-78` at v4.9.0). A page
+ * 2026-11-20; `docs/conf.py:73-78` at v4.9.1). A page
  * without it carries `<meta name="site-layout" content="no-left-column">`,
  * which `docs/custom.css` reads.
  *
@@ -2090,7 +2090,7 @@ function pagesOnly(elements) {
 
 /**
  * The left column's groups, each a label and its entries in pythermalcomfort's
- * order (`docs/documentation/index.rst` at v4.9.0, which also lists `plots`
+ * order (`docs/documentation/index.rst` at v4.9.1, which also lists `plots`
  * and `met`, with no counterpart here): a module by its name, the subpath a
  * program imports it from, then a hand-written page by its file (as
  * {@link documentFile} names it). The migration guide and the deviation
@@ -2353,7 +2353,7 @@ function pageSource(context) {
 /**
  * The footer's lines: the copyright line; "Last updated on" with the build's
  * date in UTC, written in the form of pythermalcomfort's
- * `html_last_updated_fmt`, "%b %d, %Y" (`docs/conf.py:70` at v4.9.0), such as
+ * `html_last_updated_fmt`, "%b %d, %Y" (`docs/conf.py:70` at v4.9.1), such as
  * "Nov 05, 2026"; and on a hand-written page "Edit on GitHub", which opens
  * the page's file on {@link DEPLOYED_BRANCH} in GitHub's editor.
  * pythermalcomfort's site shows the first two at the foot of a page and

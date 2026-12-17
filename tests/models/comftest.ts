@@ -4,7 +4,7 @@
 const validation_data_ref =
   process.env.VALIDATION_DATA_REF === undefined ||
   process.env.VALIDATION_DATA_REF === ""
-    ? "v1.1.0"
+    ? "v1.1.1"
     : process.env.VALIDATION_DATA_REF;
 const unit_test_data_prefix = `https://raw.githubusercontent.com/FedericoTartarini/validation-data-comfort-models/${validation_data_ref}/`;
 

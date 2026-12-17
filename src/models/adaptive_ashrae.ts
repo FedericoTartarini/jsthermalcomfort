@@ -96,7 +96,11 @@ export type AdaptiveASHRAE = OutputsOf<typeof ADAPTIVE_ASHRAE_INFO>;
  * @param inputs.limit_inputs - If true, returns `null` for inputs outside standard limits. Defaults to true.
  *
  * > [!NOTE]
- * > ASHRAE 55 2020 limits: 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= v [m/s] <= 2, 10 <= t_running_mean [°C] <= 33.5.
+ * > The limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
+ * > 0 <= v [m/s] <= 2, and 10 <= t_running_mean [°C] <= 33.5. The `tdb` and
+ * > `tr` limits and the 2 m/s `v` limit are the sensor measurement ranges of
+ * > ASHRAE 55-2023 Table 7-1. The `t_running_mean` limit is the range of the adaptive method listed
+ * > above.
  *
  * @param inputs.round_output - If true, rounds the five reported temperatures to one decimal place, after the
  * conversion to °F when ``units='IP'``. The comfort bounds and the acceptability

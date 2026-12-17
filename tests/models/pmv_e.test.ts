@@ -17,7 +17,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.ePmv,
 );
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_e_pmv.py.
+// Mirrors pythermalcomfort v4.9.1 tests/test_e_pmv.py.
 describe("test_e_pmv", () => {
   test.each(reference_table.data)("test_e_pmv: case %#", (entry) => {
     const { inputs, outputs } = entry;
@@ -109,7 +109,7 @@ describe("pmv_e (JS-only)", () => {
     expect(result.warnings).toEqual([...inner, ...inner]);
   });
 
-  // Deviation pmv_e-2; models/pmv_e.py:134.
+  // Deviation pmv_e-2; models/pmv_e.py:139.
   test("the second call's met row is derived", () => {
     expect(pmv_e({ ...warm, met: 0.7 }).warnings).toEqual([
       expect.objectContaining({ key: "met", role: "input", value: 0.7 }),

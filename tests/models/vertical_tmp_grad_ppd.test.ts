@@ -20,7 +20,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.verticalTmpGradPpd,
 );
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_vertical_tmp_grad_ppd.py.
+// Mirrors pythermalcomfort v4.9.1 tests/test_vertical_tmp_grad_ppd.py.
 // Upstream's arrays are called element-wise, and a UserWarning becomes a range row.
 describe("test_vertical_tmp_grad_ppd", () => {
   test.each(reference_table.data)(
@@ -34,7 +34,8 @@ describe("test_vertical_tmp_grad_ppd", () => {
   );
 
   test("test_vertical_tmp_grad_ppd: vr 0.3", () => {
-    // vr=0.3 is outside the 0.2 m/s limit, so the output is NaN
+    // vr=0.3 at 1.2 met is an average air speed of 0.24 m/s, above the 0.1 m/s
+    // still-air limit, so the output is NaN
     expect(
       vertical_tmp_grad_ppd({
         tdb: 25,
@@ -121,6 +122,27 @@ describe("test_vertical_tmp_grad_ppd", () => {
       RangeError,
     );
   });
+
+  test.each([
+    ["test_vertical_tmp_grad_ppd_vr_still_air_limit", 1.2, 0.16, false],
+    ["test_vertical_tmp_grad_ppd_vr_still_air_limit", 1.2, 0.17, true],
+    ["test_vertical_tmp_grad_ppd_one_vr_several_met", 1.0, 0.15, true],
+    ["test_vertical_tmp_grad_ppd_one_vr_several_met", 1.2, 0.15, false],
+  ] as const)("%s: met %s, vr %s", (_, met, vr, undefined_ppd) => {
+    const result = vertical_tmp_grad_ppd({
+      tdb: 25,
+      tr: 25,
+      vr,
+      rh: 50,
+      met,
+      clo: 0.5,
+      vertical_tmp_grad: 7,
+    });
+    expect(result.ppd_vg === null).toBe(undefined_ppd);
+    expect(result.warnings).toEqual(
+      undefined_ppd ? [expect.objectContaining({ key: "vr", value: vr })] : [],
+    );
+  });
 });
 
 const valid = {
@@ -174,7 +196,7 @@ describe("vertical_tmp_grad_ppd (JS-only)", () => {
     expect([result.ppd_vg, result.acceptability]).toEqual([null, null]);
   });
 
-  // models/vertical_tmp_grad_ppd.py:91-95.
+  // models/vertical_tmp_grad_ppd.py:106-110.
   test("the docstring's example gives its outputs", () => {
     expect(call(valid)).toEqual({
       ppd_vg: 12.6,
@@ -193,7 +215,7 @@ describe("vertical_tmp_grad_ppd (JS-only)", () => {
     ).toBe(true);
   });
 
-  // models/vertical_tmp_grad_ppd.py:129-132: an unrounded 5.0287 % is not acceptable.
+  // models/vertical_tmp_grad_ppd.py:144-147: an unrounded 5.0287 % is not acceptable.
   test("acceptability is taken before ppd_vg is rounded", () => {
     const result = call({ ...valid, vertical_tmp_grad: 4.93 });
     expect(result.ppd_vg).toBe(5.0);
@@ -201,16 +223,16 @@ describe("vertical_tmp_grad_ppd (JS-only)", () => {
   });
 
   // Deviation vertical_tmp_grad_ppd-2.
-  test.each([-0.1, 0.3])(
-    "vr %s, outside 0-0.2 m/s, gives a v_limited row and masks both outputs with the gate on",
+  test.each([-0.1, 0.1606, 0.3])(
+    "vr %s, outside the still-air limit, gives a vr row and masks both outputs with the gate on",
     (vr) => {
       const result = call({ ...valid, vr });
       expect(result.warnings).toEqual([
         expect.objectContaining({
-          key: "v_limited",
+          key: "vr",
           role: "input",
           value: vr,
-          bound: VERTICAL_TMP_GRAD_PPD_INFO.inputs.vr.applicability,
+          bound: { min: 0, max: 0.16 },
         }),
       ]);
       expect(result.ppd_vg).toBe(null);
@@ -236,9 +258,9 @@ describe("vertical_tmp_grad_ppd (JS-only)", () => {
         }),
       ),
       expect.objectContaining({
-        key: "v_limited",
+        key: "vr",
         value: 2.5,
-        bound: VERTICAL_TMP_GRAD_PPD_INFO.inputs.vr.applicability,
+        bound: { min: 0, max: 1.3 },
       }),
     ]);
     expect(result.ppd_vg).toBe(60.0);

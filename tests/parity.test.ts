@@ -758,8 +758,8 @@ const MODELS: readonly ParityModel[] = [
     rounded: ({ round_output }) =>
       round_output === true ? Object.keys(PHS_INFO.outputs) : [],
     // V8's Math.exp differs from glibc's exp by an ulp on some arguments, and
-    // the kernel's convergence tests carry it to 3.3e-9 relative over 480
-    // minutes (the register's Notes).
+    // the kernel's convergence tests carry it to 9.0e-10 relative on the 4.9.1
+    // data (the register's Notes).
     tolerance: { rel: 1e-8, abs: 1e-12 },
     warnings: true,
   },

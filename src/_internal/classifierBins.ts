@@ -46,7 +46,8 @@ export interface ClassifierBins {
  * constants this library publishes can be passed straight in.
  * @returns The label of the bin containing `value`, or NaN if `value` is
  * outside all bins.
- * @throws `RangeError` if the edges are not strictly increasing.
+ * @throws `RangeError` if the edges are not strictly increasing, or if a
+ * label is missing for an edge.
  *
  * @example
  * ```ts
@@ -77,6 +78,10 @@ export function classifyFromBins(
       throw new RangeError("edges must be strictly increasing.");
     }
     previous = edge;
+  }
+  // Upstream's dict pairs each edge with its label, so a table cannot lack one.
+  if (labels.length < edges.length) {
+    throw new RangeError("labels must hold a label for every edge.");
   }
 
   // NaN, and +Infinity, which is beyond the last bin, give NaN; -Infinity falls

@@ -237,7 +237,7 @@ describe("_check_ashrae55_compliance (JS-only)", () => {
     return { values, warnings };
   };
 
-  // ashrae55.py:32-33, :36, :98-99, :105.
+  // ashrae55.py:35-36, :42, :104-105.
   test("ASHRAE_55_LIMITS holds upstream's limits, keyed as its arguments, frozen", () => {
     expect(ASHRAE_55_LIMITS).toEqual({
       tdb: { min: 10.0, max: 40.0 },
@@ -245,9 +245,8 @@ describe("_check_ashrae55_compliance (JS-only)", () => {
       v: { min: 0.0, max: 2.0 },
       met: { min: 1.0, max: 4.0 },
       clo: { min: 0.0, max: 1.5 },
-      v_limited: { min: 0.0, max: 0.2 },
     });
-    expect(Object.isFrozen(ASHRAE_55_LIMITS.v_limited)).toBe(true);
+    expect(Object.isFrozen(ASHRAE_55_LIMITS.v)).toBe(true);
   });
 
   test("returns the values in upstream's order, NaN where a limit broke", () => {
@@ -319,26 +318,65 @@ describe("_check_ashrae55_compliance (JS-only)", () => {
   });
 
   test("a row's fixed bound is the shared object, not a copy", () => {
-    const { warnings } = check({ tdb: 45, tr: 20, v_limited: 0.3 });
+    const { warnings } = check({ tdb: 45, tr: 20, v: 2.5 });
     const bounds = warnings.map((row) => row.kind === "range" && row.bound);
     expect(bounds[0]).toBe(ASHRAE_55_LIMITS.tdb);
-    expect(bounds[1]).toBe(ASHRAE_55_LIMITS.v_limited);
+    expect(bounds[1]).toBe(ASHRAE_55_LIMITS.v);
   });
 
-  // _check_ashrae55_compliance(tdb=20.0, tr=20.0, v_limited=0.3, met=1.2,
-  // clo=0.5) warns 'v_limited' only.
-  test("checks v_limited, keyed as upstream names it", () => {
-    expect(
-      check({ tdb: 20, tr: 20, v_limited: 0.3, met: 1.2, clo: 0.5 }).warnings,
-    ).toMatchObject([{ key: "v_limited", value: 0.3, unit: "m/s" }]);
-  });
+  // _internal/ashrae55.py:110-130. The limit is v_relative(0.1, met): 0.1 m/s
+  // up to 1 met, 0.16 at 1.2 and 1 at 4; v_limited is rounded to 3 decimals
+  // before it is compared with the limit (measured on 4.9.1 in the parity image).
+  test.each([
+    { met: 0.8, inside: [0, 0.1, 0.1004], outside: [0.1006, 0.11], max: 0.1 },
+    { met: 1.2, inside: [0.16, 0.1604], outside: [0.1606, 0.2], max: 0.16 },
+    { met: 4, inside: [0.2, 1], outside: [1.1], max: 1 },
+  ])(
+    "the still-air limit of v_limited at $met met is $max m/s",
+    ({ met, inside, outside, max }) => {
+      const at = (v_limited: number) => {
+        const { values, warnings } = check({
+          tdb: 20,
+          tr: 20,
+          v_limited,
+          met,
+          clo: 0.5,
+          v_param_name: "vr",
+        });
+        return {
+          value: values.at(-1),
+          rows: warnings.filter(
+            (row) => row.kind === "range" && row.key === "vr",
+          ),
+        };
+      };
+      for (const v of inside) expect(at(v)).toEqual({ value: v, rows: [] });
+      for (const v of [...outside, -0.0001]) {
+        const { value, rows } = at(v);
+        expect(value).toBe(NaN);
+        expect(rows).toEqual([
+          {
+            kind: "range",
+            key: "vr",
+            role: "input",
+            value: v,
+            unit: "m/s",
+            bound: { min: 0, max },
+          },
+        ]);
+        expect(Object.isFrozen(rows[0])).toBe(true);
+      }
+    },
+  );
 
-  // Upstream raises KeyError for met without clo (_internal/ashrae55.py:102),
-  // and ValueError for airspeed_control=False without v (:39-43; measured on
-  // 4.8.0), so the type rejects both calls.
+  // Upstream raises KeyError for met without clo and for v_limited without met
+  // (_internal/ashrae55.py:105, :117), and ValueError for airspeed_control=False
+  // without v (:45-49; measured on 4.8.0), so the type rejects the three calls.
   test("the type requires what upstream reads unguarded", () => {
     // @ts-expect-error clo goes with met.
     typed({ tdb: 20, tr: 20, met: 1.2 });
+    // @ts-expect-error v_limited goes with met.
+    typed({ tdb: 20, tr: 20, v_limited: 0.1 });
     // @ts-expect-error airspeed_control false needs v.
     typed({ tdb: 20, tr: 20, met: 1.2, clo: 0.5, airspeed_control: false });
     expect(typed({ tdb: 20, tr: 20 })).toEqual({ tdb: 20, tr: 20 });
@@ -526,7 +564,7 @@ describe("parseInputs, choice (JS-only)", () => {
   });
 });
 
-// A message that embeds the value given, as pmv_ppd_ashrae's own check on model does (models/pmv_ppd_ashrae.py:182-188).
+// A message that embeds the value given, as pmv_ppd_ashrae's own check on model does (models/pmv_ppd_ashrae.py:187-193).
 describe("parseInputs, choice with a message of the value (JS-only)", () => {
   const info = {
     name: "f",

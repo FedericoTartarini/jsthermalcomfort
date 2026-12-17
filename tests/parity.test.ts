@@ -1020,26 +1020,12 @@ const MODELS: readonly ParityModel[] = [
   },
 ];
 
-// Models whose values 4.9.1 changes, aligned by a later commit (ticket 61).
-const ALIGNED_LATER: readonly string[] = [
-  "ankle_draft",
-  "vertical_tmp_grad_ppd",
-];
-
 describe("parity with pythermalcomfort", () => {
-  const check = (model: ParityModel) => {
+  test.each(MODELS)("$name", (model) => {
     const failures = parity_failures(root, model);
     expect({ count: failures.length, first: failures.slice(0, 20) }).toEqual({
       count: 0,
       first: [],
     });
-  };
-  test.each(MODELS.filter(({ name }) => !ALIGNED_LATER.includes(name)))(
-    "$name",
-    check,
-  );
-  test.fails.each(MODELS.filter(({ name }) => ALIGNED_LATER.includes(name)))(
-    "$name, until aligned",
-    check,
-  );
+  });
 });

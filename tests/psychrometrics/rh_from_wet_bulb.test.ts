@@ -59,8 +59,14 @@ describe("rh_from_wet_bulb", () => {
     expect(call(15.4)).toThrow(new TypeError("tdb must be a number."));
   });
 
-  it("does not throw for NaN", () => {
-    expect(call(NaN, 21)).not.toThrow();
-    expect(call(15.4, NaN)).not.toThrow();
+  it("returns NaN for NaN or an infinite value in either argument", () => {
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      expect(rh_from_wet_bulb(bad, 21)).toBeNaN();
+      expect(rh_from_wet_bulb(15.4, bad)).toBeNaN();
+    }
+  });
+
+  it("gives back the value its example prints", () => {
+    expect(rh_from_wet_bulb(15.4, 21)).toBe(56.18173931670903);
   });
 });

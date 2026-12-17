@@ -10,7 +10,7 @@ import {
 
 // JS-only: upstream has no test of `met_typical_tasks`, `clo_typical_ensembles`,
 // `clo_individual_garments`, `f_r_garments` or `DefaultSkinTemperature`. The
-// expected entries are copied from pythermalcomfort v4.9.0
+// expected entries are copied from pythermalcomfort v4.9.1
 // `utilities.py:160-395`, in its order.
 
 // An ES module is strict-mode code, so a write to a frozen table throws.
@@ -215,7 +215,7 @@ describe("DefaultSkinTemperature", () => {
   });
 });
 
-// Mirrors the garment tests of pythermalcomfort v4.9.0 tests/test_utilities.py.
+// Mirrors the garment tests of pythermalcomfort v4.9.1 tests/test_utilities.py.
 describe("test_utilities", () => {
   test("test_garment_groups_cover_every_item_once", () => {
     expect(Object.keys(clo_individual_garment_groups)).toEqual([

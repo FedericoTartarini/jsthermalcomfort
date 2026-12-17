@@ -6,7 +6,7 @@
  * @packageDocumentation
  */
 // `kind` keeps the export order below, whose functions follow the page
-// order of pythermalcomfort v4.9.0's `docs/documentation/clothing.rst`.
+// order of pythermalcomfort v4.9.1's `docs/documentation/clothing.rst`.
 import { clo_area_factor } from "./clo_area_factor.ts";
 import { clo_correction_factor_environment } from "./clo_correction_factor_environment.ts";
 import { clo_dynamic_ashrae } from "./clo_dynamic_ashrae.ts";

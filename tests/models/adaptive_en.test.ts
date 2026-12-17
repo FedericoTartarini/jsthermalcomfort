@@ -16,7 +16,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.adaptiveEn,
 );
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_adaptive_en.py.
+// Mirrors pythermalcomfort v4.9.1 tests/test_adaptive_en.py.
 // Upstream's arrays are called element-wise, and a UserWarning becomes a range row.
 describe("test_adaptive_en", () => {
   test.each(reference_table.data)(
@@ -300,7 +300,7 @@ describe("adaptive_en (JS-only)", () => {
       },
     );
 
-    // Deviation adaptive_en-4: the increase starts at 25 °C and at each threshold speed.
+    // _internal/adaptive_cooling_effect.py:32-35: the increase starts at 25 °C and at each threshold speed.
     test.each([
       [25, 0.6, 1.2],
       [25, 0.9, 1.8],

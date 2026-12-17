@@ -38,7 +38,7 @@ const ashrae_rows = assertNonEmptyRows(
   "pmv_ppd_ashrae ASHRAE rows",
 );
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_pmv_ppd_ashrae.py.
+// Mirrors pythermalcomfort v4.9.1 tests/test_pmv_ppd_ashrae.py.
 describe("test_pmv_ppd_ashrae", () => {
   test.each(ashrae_rows)("test_pmv_ppd: fixture case %#", (row) => {
     const { inputs, outputs } = row;
@@ -356,7 +356,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
   const call = (inputs: unknown) => () => pmv_ppd_ashrae(inputs as Inputs);
 
   describe("values", () => {
-    // The docstring's examples (models/pmv_ppd_ashrae.py:121-155).
+    // The docstring's examples (models/pmv_ppd_ashrae.py:126-160).
     test("the examples print upstream's values", () => {
       const met = 1.4;
       const results = pmv_ppd_ashrae({
@@ -419,7 +419,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
     const message = (model: string) =>
       `Model '${model}' is not supported. Supported models are: 55-2023.`;
 
-    // models/pmv_ppd_ashrae.py:182-188, which lower-cases the value before its message.
+    // models/pmv_ppd_ashrae.py:187-193, which lower-cases the value before its message.
     test.each([
       ["random", "random"],
       ["RANDOM", "random"],
@@ -439,7 +439,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
       );
     });
 
-    // Deviation two_nodes_gagge-15: upstream did not return for these inputs within 60 s, measured on 4.8.1 in the parity image. Upstream checks the limits after the cooling_effect call (models/pmv_ppd_ashrae.py:193, :212), so limit_inputs does not stop the call.
+    // Deviation two_nodes_gagge-15: upstream did not return for these inputs within 60 s, measured on 4.8.1 in the parity image. Upstream checks the limits after the cooling_effect call (models/pmv_ppd_ashrae.py:198, :217), so limit_inputs does not stop the call.
     test("a negative clo whose two-node loop does not converge throws", () => {
       expect(() =>
         pmv_ppd_ashrae({
@@ -460,7 +460,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
 
   // Deviation pmv_ppd_ashrae-1.
   describe("PMV_PPD_ASHRAE_INFO", () => {
-    // models/pmv_ppd_ashrae.py:39, :183.
+    // models/pmv_ppd_ashrae.py:39, :188.
     test("standards are the one ASHRAE 55 edition upstream supports", () => {
       expect(PMV_PPD_ASHRAE_INFO.standards).toEqual(["55-2023"]);
       expect(PMV_PPD_ASHRAE_INFO.inputs.standard.allowed).toBe(
@@ -505,7 +505,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
       expect(at(25).compliance).toBe(true);
     });
 
-    // models/pmv_ppd_ashrae.py:237: upstream masks it with np.nan.
+    // models/pmv_ppd_ashrae.py:242: upstream masks it with np.nan.
     test("is null where the gate makes pmv null", () => {
       const result = pmv_ppd_ashrae({ ...neutral, tdb: 45 });
       expect(result.pmv).toBe(null);
@@ -639,7 +639,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
     );
   });
 
-  // _internal/ashrae55.py:48-86; clo < 0.7 and met < 1.3, the only case these limits apply to.
+  // _internal/ashrae55.py:51-89; clo < 0.7 and met < 1.3, the only case these limits apply to.
   describe("airspeed limits without airspeed control", () => {
     const ashrae = (tdb: number, vr: number, inputs: Partial<Inputs> = {}) =>
       pmv_ppd_ashrae({
@@ -699,7 +699,7 @@ describe("pmv_ppd_ashrae (JS-only)", () => {
       expect(result.tsv).toBe(null);
     });
 
-    // Upstream classifies the pmv it returns, 0.5043645689727003 rounded to 0.5 (models/pmv_ppd_ashrae.py:239-246).
+    // Upstream classifies the pmv it returns, 0.5043645689727003 rounded to 0.5 (models/pmv_ppd_ashrae.py:244-251).
     test("tsv is classified from the pmv returned, rounded or not", () => {
       const warm = { ...neutral, tdb: 26.4, tr: 26.4, limit_inputs: false };
       const rounded = pmv_ppd_ashrae({ ...warm, round_output: true });

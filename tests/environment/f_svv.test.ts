@@ -5,7 +5,7 @@ import { pythonRound } from "../../src/_internal/round.ts";
 import { approx } from "../models/testUtils.ts";
 import { DEFAULT_TOLERANCE } from "../parity/harness.ts";
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_environment.py, test_f_svv, which
+// Mirrors pythermalcomfort v4.9.1 tests/test_environment.py, test_f_svv, which
 // rounds with Python's round and compares with np.isclose (rtol 1e-5, atol
 // 1e-9).
 describe("test_environment", () => {
@@ -35,7 +35,7 @@ describe("test_environment", () => {
   });
 });
 
-// Mirrors the f_svv row of pythermalcomfort v4.9.0 tests/test_utilities.py,
+// Mirrors the f_svv row of pythermalcomfort v4.9.1 tests/test_utilities.py,
 // with np.testing.assert_allclose's tolerance (rtol 1e-7, atol 1e-8), without
 // upstream's DeprecationWarning from an old import path the library does not
 // serve (deviation _shared-137).

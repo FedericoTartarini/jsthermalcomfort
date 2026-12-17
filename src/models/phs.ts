@@ -195,8 +195,9 @@ export type PHS = OutputsOf<typeof PHS_INFO>;
  * >
  * > The 7933 limits are 15 <= tdb [°C] <= 50, 0 <= (tr - tdb) [°C] <= 60,
  * > 0 <= v [m/s] <= 3, and 0.1 <= clo [clo] <= 1. The metabolic rate limit is
- * > standard-specific: 1.72 <= met [met] <= 7.73 (100-450 W/m2) in the 2004
- * > standard, and 0.97 <= met [met] <= 4.29 (56-250 W/m2) in the 2023 standard.
+ * > standard-specific: 100 <= met [W/m2] <= 450 (about 1.72 to 7.74 met) in the
+ * > 2004 standard, and 56 <= met [W/m2] <= 250 (about 0.96 to 4.30 met) in the
+ * > 2023 standard. The function converts met to W/m2 with 1 met = 58.15 W/m2.
  * @param inputs.i_mst - Static moisture permeability index, [dimensionless]. Defaults to 0.38. Must be
  * above 0.
  * @param inputs.a_p - Fraction of the body surface covered by the reflective clothing, [dimensionless]. Defaults to 0.54.
@@ -211,10 +212,10 @@ export type PHS = OutputsOf<typeof PHS_INFO>;
  * 0.42 in the 2023 standard.
  * @param inputs.t_sk - Mean skin temperature when worker starts working, [°C]. Defaults to 34.1.
  * @param inputs.t_cr - Mean core temperature when worker starts working, [°C]. Defaults to 36.8.
- * @param inputs.t_re - Mean rectal temperature when worker starts working, [°C]. If `undefined` in the 2004 standard,
- * then t_re = t_cr, whereas in the 2023 standard t_re = 36.8 °C
- * @param inputs.t_cr_eq - Mean core temperature as a function of met when worker starts working, [°C]. If `undefined` in the 2004
- * standard, then t_cr_eq = t_cr, whereas in the 2023 standard t_cr_eq = 36.8 °C.
+ * @param inputs.t_re - Mean rectal temperature when worker starts working, [°C]. If omitted, it is
+ * t_cr in the 2004 standard and 36.8 °C in the 2023 standard.
+ * @param inputs.t_cr_eq - Mean core temperature as a function of met when worker starts working, [°C]. If
+ * omitted, it is t_cr in the 2004 standard and 36.8 °C in the 2023 standard.
  * @param inputs.t_sk_t_cr_wg - Initial weighting fraction for skin/core temperature coupling, dimensionless.
  * @param inputs.sweat_rate_watt - Initial instantaneous regulatory sweat (evaporative) rate at the skin, per unit area,
  * [W·m⁻²]. This is an instantaneous rate (W/m²) used at each simulation time step.
@@ -286,7 +287,7 @@ export type PHS = OutputsOf<typeof PHS_INFO>;
  *   round_output: false,
  *   duration: 60,
  * });
- * console.log(result.t_re); // 37.843744854847046
+ * console.log(result.t_re?.toFixed(1)); // 37.8
  * // second simulation - using previous results as initial values
  * // NOTE: when chaining runs, prefer round_output=false to avoid rounding drift.
  * result = phs({
@@ -308,7 +309,7 @@ export type PHS = OutputsOf<typeof PHS_INFO>;
  *   sweat_rate_watt: result.sweat_rate_watt,
  *   evap_load_wm2_min: result.evap_load_wm2_min,
  * });
- * console.log(result.t_re); // 38.52809746939635
+ * console.log(result.t_re?.toFixed(1)); // 38.5
  * ```
  */
 export function phs(inputs: PHSInputs): PHS {

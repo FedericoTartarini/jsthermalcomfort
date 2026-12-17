@@ -4,7 +4,7 @@ import { running_mean_outdoor_temperature as from_root } from "../../src/index.t
 import { Units } from "../../src/utilities/index.ts";
 import { approx } from "../models/testUtils.ts";
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_environment.py,
+// Mirrors pythermalcomfort v4.9.1 tests/test_environment.py,
 // test_running_mean_outdoor_temperature; its keyword calls are positional
 // here.
 describe("test_environment", () => {
@@ -24,7 +24,7 @@ describe("test_environment", () => {
   });
 });
 
-// Mirrors the running_mean_outdoor_temperature row of pythermalcomfort v4.9.0
+// Mirrors the running_mean_outdoor_temperature row of pythermalcomfort v4.9.1
 // tests/test_utilities.py, with np.testing.assert_allclose's tolerance (rtol
 // 1e-7, atol 1e-8), without upstream's DeprecationWarning from an old import
 // path the library does not serve (deviation _shared-136).

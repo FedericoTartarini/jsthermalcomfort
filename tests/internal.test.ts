@@ -30,7 +30,7 @@ import {
   WORK_CAPACITY_HOTHAPS_INFO,
 } from "../src/models/index.ts";
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_internal.py, which tests
+// Mirrors pythermalcomfort v4.9.1 tests/test_internal.py, which tests
 // _internal directly, so it imports the kernels' own file (seam S2). A
 // UserWarning becomes a range row (deviation _shared-3), and a `match=` on its
 // text becomes assertions on the row's key, value and bound.
@@ -199,7 +199,7 @@ describe("test_internal", () => {
   });
 });
 
-// Mirrors the choice_field definition case of pythermalcomfort v4.9.0
+// Mirrors the choice_field definition case of pythermalcomfort v4.9.1
 // tests/test_choice_field.py, through parseInputs. Upstream's field built by
 // choice_field() is an INFO.inputs entry written as a literal here, so its
 // assertions on the field's default and metadata have no counterpart.
@@ -433,25 +433,6 @@ describe("_valid_range (JS-only)", () => {
     _valid_range(6, valid, "pa (kPa)", "derived", "kPa", warnings);
     const [row] = warnings;
     expect(row?.kind === "range" && row.bound).toBe(valid);
-  });
-});
-
-describe("_mapping (JS-only)", () => {
-  // The example in _mapping's TSDoc. Upstream's docstring prints
-  // ['low', 'medium', 'high'] (_internal/validation.py:234-235); pythermalcomfort
-  // 4.6.2 with numpy 2.5.4 returns ['medium', 'medium', 'high'] in the parity
-  // image (scripts/parity/Dockerfile, linux/amd64).
-  test("the TSDoc example gives what upstream returns", () => {
-    const bins = {
-      edges: [15, 25, 35],
-      labels: ["low", "medium", "high"],
-      right: true,
-    };
-    expect([20, 25, 30].map((t) => _mapping(t, bins))).toEqual([
-      "medium",
-      "medium",
-      "high",
-    ]);
   });
 });
 

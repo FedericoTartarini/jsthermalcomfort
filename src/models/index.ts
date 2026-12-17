@@ -20,7 +20,7 @@
  * @packageDocumentation
  */
 // `kind` and the site's plugin keep the export order below, whose functions
-// and `JOS3` follow the page order of pythermalcomfort v4.9.0's
+// and `JOS3` follow the page order of pythermalcomfort v4.9.1's
 // `docs/documentation/models.rst`.
 import { heat_index_lu, HEAT_INDEX_LU_INFO } from "./heat_index_lu.ts";
 import {

@@ -4,7 +4,7 @@ import { transpose_sharp_altitude as from_root } from "../../src/index.ts";
 import { approx } from "../models/testUtils.ts";
 import { DEFAULT_TOLERANCE } from "../parity/harness.ts";
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_environment.py,
+// Mirrors pythermalcomfort v4.9.1 tests/test_environment.py,
 // test_transpose_sharp_altitude; its keyword calls are positional here.
 describe("test_environment", () => {
   test("test_transpose_sharp_altitude", () => {
@@ -30,7 +30,7 @@ describe("test_environment", () => {
   });
 });
 
-// Mirrors the transpose_sharp_altitude row of pythermalcomfort v4.9.0
+// Mirrors the transpose_sharp_altitude row of pythermalcomfort v4.9.1
 // tests/test_utilities.py, with np.testing.assert_allclose's tolerance (rtol
 // 1e-7, atol 1e-3), without upstream's DeprecationWarning from an old import
 // path the library does not serve (deviation _shared-182).

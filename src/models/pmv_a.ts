@@ -142,7 +142,6 @@ export type APMV = OutputsOf<typeof PMV_A_INFO>;
  *   clo: clo_d,
  *   a_coefficient: 0.293,
  * });
- * console.log(results); // { a_pmv: 0.71, warnings: [] }
  * console.log(results.a_pmv); // 0.71
  * ```
  *

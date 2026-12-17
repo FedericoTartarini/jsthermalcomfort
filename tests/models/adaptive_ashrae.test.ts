@@ -22,7 +22,7 @@ const { testData: reference_table, tolerances: tolerance } = await loadTestData(
   test_data_urls.adaptiveAshrae,
 );
 
-// Mirrors pythermalcomfort v4.9.0 tests/test_adaptive_ashrae.py. The
+// Mirrors pythermalcomfort v4.9.1 tests/test_adaptive_ashrae.py. The
 // _check_ashrae55_compliance cases of tests/test_internal.py are in
 // tests/internal.test.ts, and test_t_o of tests/test_environment.py is in
 // tests/environment/operative_tmp.test.ts.
@@ -345,7 +345,7 @@ describe("adaptive_ashrae (JS-only)", () => {
       expect(result.acceptability_90).toBe(false);
     });
 
-    // The docstring's examples (adaptive_ashrae.py:78-98).
+    // The docstring's examples (adaptive_ashrae.py:82-102).
     test("the TSDoc examples give what upstream prints", () => {
       expect(adaptive_ashrae(neutral)).toEqual({
         tmp_cmf: 24,
@@ -423,7 +423,7 @@ describe("adaptive_ashrae (JS-only)", () => {
       expect(unrounded.acceptability_90).toBe(rounded.acceptability_90);
     });
 
-    // models/adaptive_ashrae.py:145-183; the reported 80_up is 28.0, measured on 4.8.0.
+    // models/adaptive_ashrae.py:149-187; the reported 80_up is 28.0, measured on 4.8.0.
     test("acceptability_80 follows the unrounded bound where the rounded one would differ", () => {
       const boundary = { tdb: 27.98, tr: 27.98, t_running_mean: 21.5, v: 0.1 };
       const rounded = adaptive_ashrae(boundary);
@@ -450,7 +450,7 @@ describe("adaptive_ashrae (JS-only)", () => {
   });
 
   describe("result", () => {
-    // adaptive_ashrae.py:150-159
+    // adaptive_ashrae.py:154-163
     test("the acceptability is null where tmp_cmf is null", () => {
       const result = adaptive_ashrae({ ...neutral, tdb: 45 });
       expect(result.tmp_cmf).toBe(null);
@@ -469,7 +469,7 @@ describe("adaptive_ashrae (JS-only)", () => {
       expect(inputs.units).toBe(CLO_TOUT_INFO.inputs.units);
     });
 
-    // deviation _shared-4 (models/adaptive_ashrae.py:131, _internal/ashrae55.py:12)
+    // deviation _shared-4 (models/adaptive_ashrae.py:135, _internal/ashrae55.py:13)
     test("standards is the array of ASHRAE 55's check, not a copy", () => {
       expect(ADAPTIVE_ASHRAE_INFO.standards).toBe(
         ASHRAE_55_COMPLIANCE_STANDARDS,
@@ -545,7 +545,7 @@ describe("adaptive_ashrae (JS-only)", () => {
     });
 
     // Upstream passes _check_ashrae55_compliance no airspeed_control, met or
-    // clo (adaptive_ashrae.py:131-135), so the no-control rules never apply.
+    // clo (adaptive_ashrae.py:135-139), so the no-control rules never apply.
     test("no airspeed_control rule applies", () => {
       expect(
         adaptive_ashrae({ tdb: 20, tr: 20, t_running_mean: 20, v: 1.5 })
@@ -553,8 +553,8 @@ describe("adaptive_ashrae (JS-only)", () => {
       ).toEqual([]);
     });
 
-    // Upstream checks the converted values (adaptive_ashrae.py:116-122,
-    // :131): 106 °F is 41.1 °C.
+    // Upstream checks the converted values (adaptive_ashrae.py:120-126,
+    // :135): 106 °F is 41.1 °C.
     test("under IP the rows hold the SI values upstream compares", () => {
       const { warnings } = adaptive_ashrae({
         tdb: 106,

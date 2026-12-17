@@ -89,7 +89,7 @@ export function _as_flag(condition: boolean, valid?: boolean): number {
  *   labels: ["low", "medium", "high"],
  *   right: true,
  * };
- * [20, 25, 30].map((t) => _mapping(t, bins)); // ["medium", "medium", "high"]
+ * [10, 20, 30].map((t) => _mapping(t, bins)); // ["low", "medium", "high"]
  * ```
  */
 export function _mapping(value: number, bins: ClassifierBins): string | number {

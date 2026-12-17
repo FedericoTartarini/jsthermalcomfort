@@ -156,8 +156,9 @@ export function decode(value: EncodedOutput): Decoded | Decoded[] {
     : scalar;
 }
 
-// _valid_range's message and the airspeed_control checks' messages both quote
-// the name first (_internal/validation.py:53-56, _internal/ashrae55.py:54-98).
+// _valid_range's, the airspeed_control checks' and the still-air limit's
+// messages quote the name first (_internal/validation.py:53-56,
+// _internal/ashrae55.py:54-98, :122-129).
 const RANGE_MESSAGE = /^(?:airspeed_control=False: )?'(.+?)' has /;
 
 // scipy's fsolve warns its status 2 to 5 messages as a RuntimeWarning

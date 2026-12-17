@@ -64,6 +64,9 @@
     "human thermophysiological modeling"
   ],
   "author": "Federico Tartarini",
+  "contributors": [
+    "Yehui Huang (https://github.com/yehui-h)"
+  ],
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/FedericoTartarini/jsthermalcomfort/issues"

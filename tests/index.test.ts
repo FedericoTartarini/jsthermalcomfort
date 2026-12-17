@@ -3,6 +3,12 @@ import jsthermalcomfort, * as namedExports from "../src/index.ts";
 import * as modelsExports from "../src/models/index.ts";
 
 describe("NPM Package", () => {
+  // The public surface of 2.0.0: a name added or removed here is a change to
+  // the published API, so it fails until this list is updated on purpose.
+  it("exports exactly these names from the root", () => {
+    expect(Object.keys(namedExports).sort()).toMatchSnapshot();
+  });
+
   it("should be an object", () => {
     expect(jsthermalcomfort).toBeInstanceOf(Object);
   });

@@ -48,8 +48,8 @@ describe("rh_from_vapour_pressure", () => {
     expect(call(1393)).toThrow(new TypeError("tdb must be a number."));
   });
 
-  it("does not throw for NaN", () => {
-    expect(call(NaN, 21)).not.toThrow();
-    expect(call(1393, NaN)).not.toThrow();
+  it("returns NaN for a NaN argument", () => {
+    expect(rh_from_vapour_pressure(NaN, 21)).toBeNaN();
+    expect(rh_from_vapour_pressure(1393, NaN)).toBeNaN();
   });
 });

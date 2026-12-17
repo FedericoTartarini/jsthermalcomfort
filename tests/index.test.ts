@@ -3,6 +3,12 @@ import jsthermalcomfort, * as namedExports from "../src/index.ts";
 import * as modelsExports from "../src/models/index.ts";
 
 describe("NPM Package", () => {
+  // The public surface of 2.0.0: a name added or removed here is a change to
+  // the published API, so it fails until this list is updated on purpose.
+  it("exports exactly these names from the root", () => {
+    expect(Object.keys(namedExports).sort()).toMatchSnapshot();
+  });
+
   it("should be an object", () => {
     expect(jsthermalcomfort).toBeInstanceOf(Object);
   });
@@ -134,10 +140,12 @@ describe("NPM Package", () => {
     expect(jsthermalcomfort.models).toHaveProperty("use_fans_heatwaves");
   });
 
-  it("should have models.JOS3, and at the root and the models subpath", () => {
+  // JOS3 has not been compared with pythermalcomfort (#191), so, as in 1.4.0,
+  // it is only a member of the default export.
+  it("should have models.JOS3, but not as a named export", () => {
     expect(jsthermalcomfort.models).toHaveProperty("JOS3");
-    expect(namedExports.JOS3).toBe(jsthermalcomfort.models.JOS3);
-    expect(modelsExports.JOS3).toBe(jsthermalcomfort.models.JOS3);
+    expect(namedExports).not.toHaveProperty("JOS3");
+    expect(modelsExports).not.toHaveProperty("JOS3");
   });
 
   it("should have utilities.body_surface_area", () => {

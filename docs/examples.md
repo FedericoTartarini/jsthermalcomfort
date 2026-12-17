@@ -48,10 +48,12 @@ console.log(JSON.stringify(t_re[50]));
 
 ### JOS3
 
-A simple simulation with {@link models.JOS3 | `JOS3`}: one hour at an operative temperature of 28 °C, then one hour at 20 °C.
+A simple simulation with `JOS3`: one hour at an operative temperature of 28 °C, then one hour at 20 °C. `JOS3` has not yet been compared with pythermalcomfort, so, as in 1.4.0, it is only a member of the default export of `jsthermalcomfort/models`, not a named export.
 
 ```javascript
-import { JOS3 } from "jsthermalcomfort/models";
+import models from "jsthermalcomfort/models";
+
+const { JOS3 } = models;
 
 // Build a model and set a body built: height 1.7 m, weight 60 kg, age 30
 const model = new JOS3(1.7, 60, undefined, 30);
@@ -82,7 +84,9 @@ console.log(model.body_names.join(", "));
 A detailed simulation, with conditions set per body part: 30 minutes at an air temperature of 28 °C, 60 minutes at an operative temperature of 20 °C, then 30 minutes at an air temperature of 30 °C and a mean radiant temperature of 35 °C.
 
 ```javascript
-import { JOS3 } from "jsthermalcomfort/models";
+import models from "jsthermalcomfort/models";
+
+const { JOS3 } = models;
 
 const model = new JOS3(
   1.7, // height [m]

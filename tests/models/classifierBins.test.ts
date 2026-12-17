@@ -436,6 +436,19 @@ describe("classifyFromBins - divergence at boundary (intentional)", () => {
   });
 });
 
+// A table with a label too few would give NaN for the values of its last bin
+// without an error; upstream's dict cannot lack one (deviation _shared-2).
+describe("classifyFromBins - a label for every edge", () => {
+  test("throws RangeError when a label is missing, whatever the value", () => {
+    const bins = { edges: [10, 20, 30], labels: ["a", "b"], right: true };
+    for (const value of [5, 25, 100, NaN]) {
+      expect(() => classifyFromBins(value, bins)).toThrow(
+        new RangeError("labels must hold a label for every edge."),
+      );
+    }
+  });
+});
+
 // np.digitize also takes decreasing edges; the library throws unless they are
 // strictly increasing (deviation _shared-2).
 describe("classifyFromBins - edges must be strictly increasing", () => {
@@ -457,7 +470,9 @@ describe("classifyFromBins - edges must be strictly increasing", () => {
     expect(
       classifyFromBins(5, { edges: [0, 10, 20], labels, right: true }),
     ).toBe("b");
-    expect(classifyFromBins(5, { edges: [10], labels, right: true })).toBe("a");
+    expect(
+      classifyFromBins(5, { edges: [10], labels: ["a"], right: true }),
+    ).toBe("a");
     expect(
       classifyFromBins(5, {
         edges: [-Infinity, 0, Infinity],

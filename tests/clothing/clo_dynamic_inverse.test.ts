@@ -168,6 +168,11 @@ describe("clo_dynamic_ashrae_inverse", () => {
     expect(clo_dynamic_ashrae_inverse(NaN, 2)).toBeNaN();
   });
 
+  it("gives Infinity for an infinite dynamic clothing insulation, and NaN for an infinite met", () => {
+    expect(clo_dynamic_ashrae_inverse(Infinity, 2)).toBe(Infinity);
+    expect(clo_dynamic_ashrae_inverse(0.8, Infinity)).toBeNaN();
+  });
+
   it("throws TypeError for an argument of the wrong type, naming it", () => {
     for (const bad of NOT_NUMBERS) {
       expect(call(clo_dynamic_ashrae_inverse, bad, 2)).toThrow(
@@ -214,6 +219,22 @@ describe("clo_dynamic_iso_vr_inverse", () => {
 
   it("gives Infinity for an infinite dynamic clothing insulation", () => {
     expect(clo_dynamic_iso_vr_inverse(Infinity, 2, 0.4)).toBe(Infinity);
+  });
+
+  it("returns NaN for an infinite met, vr or i_a", () => {
+    expect(clo_dynamic_iso_vr_inverse(0.8, Infinity, 0.4)).toBeNaN();
+    expect(clo_dynamic_iso_vr_inverse(0.8, 2, Infinity)).toBeNaN();
+    expect(clo_dynamic_iso_vr_inverse(0.8, 2, 0.4, -Infinity)).toBeNaN();
+  });
+
+  it("returns NaN where no clothing insulation is corrected to clo_dynamic", () => {
+    // exp overflows, so the correction is NaN for every clothing insulation
+    expect(clo_dynamic_iso_vr(1, 1, 300)).toBeNaN();
+    expect(clo_dynamic_iso_vr_inverse(0.8, 1, 300)).toBeNaN();
+    // above about 14 m/s the correction is not monotone, and the search's
+    // answer is not corrected back to clo_dynamic
+    expect(clo_dynamic_iso_vr_inverse(0.8, 1, 100)).toBeNaN();
+    expect(clo_dynamic_iso_vr_inverse(0.3, 1, 20)).toBeNaN();
   });
 
   it("returns NaN for a NaN argument", () => {

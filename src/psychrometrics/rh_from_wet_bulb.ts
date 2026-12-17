@@ -11,7 +11,8 @@ import { wet_bulb_tmp } from "./wet_bulb_tmp.ts";
  * The fit is not monotonic in `rh` at low `tdb` (it dips before it rises, and
  * below about −20 °C it never rises). Only the rising branch is inverted:
  * a wet-bulb at or above the fit's value at 100 % reads 100, and one at or
- * below the fit's minimum reads 0.
+ * below the fit's minimum reads 0. NaN or an infinite value in either
+ * argument gives NaN.
  *
  * @param {number} t_wb - wet-bulb temperature, [°C]
  * @param {number} tdb - dry bulb air temperature, [°C]
@@ -20,13 +21,14 @@ import { wet_bulb_tmp } from "./wet_bulb_tmp.ts";
  * @example
  * import { rh_from_wet_bulb } from "jsthermalcomfort";
  * const rh = rh_from_wet_bulb(15.4, 21);
- * console.log(rh); // 55.9...
+ * console.log(rh); // 56.18173931670903
  */
 export function rh_from_wet_bulb(t_wb: number, tdb: number): number {
   for (const [key, value] of Object.entries({ t_wb, tdb })) {
     if (typeof (value as unknown) !== "number")
       throw notOfType(key, "a number");
   }
+  if (!Number.isFinite(t_wb) || !Number.isFinite(tdb)) return NaN;
   if (t_wb >= wet_bulb_tmp(tdb, 100)) return 100;
 
   // Start the bracket at the fit's lowest whole percent so that the bisection
